@@ -4,6 +4,7 @@ import { load, plain, call } from './harness.mjs';
 
 const movie = { id: 603, title: 'Матрица', original_title: 'The Matrix', release_date: '1999-03-30' };
 const show = { id: 1, name: 'Пацаны', original_name: 'The Boys', first_air_date: '2019-07-25' };
+const turkish = { id: 274556, name: 'Далекий город', original_name: 'Uzak Şehir', first_air_date: '2024-11-11' };
 const MAGNET = 'magnet:?xt=urn:btih:ABCDEF0123456789ABCDEF0123456789ABCDEF01&dn=x';
 
 test('normalize: Jackett and Prowlarr shapes, hash from magnet', () => {
@@ -69,7 +70,7 @@ test('size and seasons labels', () => {
   assert.equal(Y.Torrents.seasonsLabel([1, 3]), 'S1,3');
 });
 
-test('Jackett: searches original and localized titles, merges, year added for movies', async () => {
+test('Jackett: searches localized then original title, merges, year added for movies', async () => {
   const { Y, calls } = load({
     appready: true,
     storage: { yopt_jackett_url: '10.0.0.2:9117/', yopt_jackett_key: 'k' },
@@ -85,8 +86,8 @@ test('Jackett: searches original and localized titles, merges, year added for mo
   assert.deepEqual(
     calls.requests.map((r) => r.url),
     [
-      'http://10.0.0.2:9117/api/v2.0/indexers/all/results?apikey=k&Query=The%20Matrix%201999',
-      'http://10.0.0.2:9117/api/v2.0/indexers/all/results?apikey=k&Query=%D0%9C%D0%B0%D1%82%D1%80%D0%B8%D1%86%D0%B0%201999'
+      'http://10.0.0.2:9117/api/v2.0/indexers/all/results?apikey=k&Query=%D0%9C%D0%B0%D1%82%D1%80%D0%B8%D1%86%D0%B0%201999',
+      'http://10.0.0.2:9117/api/v2.0/indexers/all/results?apikey=k&Query=The%20Matrix%201999'
     ]
   );
 });
@@ -115,5 +116,77 @@ test('Lampa parser: used only when enabled in Lampa', async () => {
   const lp = on.Y.Sources.active()[0];
   assert.equal(lp.id, 'lampa');
   const { value } = await call((cb) => lp.search(movie, cb));
-  assert.equal(value[0].title, 'The Matrix 1999');
+  assert.equal(value.length, 1, 'same magnet from both queries merged');
+  assert.equal(value[0].title, 'Матрица 1999');
+});
+
+test('Lampa parser: asked once per title, both titles', async () => {
+  const asked = [];
+  const parser = (params, ok) => {
+    asked.push(params.search);
+    ok({ Results: [] });
+  };
+  const { Y } = load({ parser, appready: true, storage: { parser_use: true } });
+  await call((cb) => Y.Sources.active()[0].search(turkish, cb));
+  assert.deepEqual(asked, ['Далекий город', 'Uzak Sehir']);
+});
+
+test('TorrServer search: RuTor by both titles, its fields normalized', async () => {
+  const { Y, calls } = load({
+    appready: true,
+    storage: { torrserver_url: 'ts:8090' },
+    routes: (url) => {
+      if (url === 'http://ts:8090/settings') return { EnableRutorSearch: true };
+      if (url.startsWith('http://ts:8090/search/'))
+        return [
+          {
+            Title: 'Далекий город / Uzak Sehir [S01] (2024) WEB-DLRip 1080p | Turok1990',
+            Size: '1.46 GiB',
+            Seed: 12,
+            Peer: 3,
+            Magnet: MAGNET,
+            Tracker: 'rutor'
+          }
+        ];
+    }
+  });
+  const ts = Y.Sources.active().find((p) => p.id === 'torrserver');
+  assert.ok(ts, 'enabled by TorrServer alone');
+  const { err, value } = await call((cb) => ts.search(turkish, cb));
+  assert.equal(err, null);
+  assert.equal(value.length, 1);
+  assert.equal(value[0].seeders, 12);
+  assert.equal(value[0].size, Math.round(1.46 * 1024 ** 3));
+  assert.equal(value[0].hash, 'abcdef0123456789abcdef0123456789abcdef01');
+  assert.ok(Y.Torrents.relevant(turkish, value[0]));
+  const searched = calls.requests.filter((r) => r.url.includes('/search/')).map((r) => r.url);
+  assert.deepEqual(searched, [
+    'http://ts:8090/search/?query=' + encodeURIComponent('Далекий город'),
+    'http://ts:8090/search/?query=Uzak%20Sehir'
+  ]);
+});
+
+test('TorrServer search off in its settings: clear error', async () => {
+  const { Y } = load({
+    appready: true,
+    storage: { torrserver_url: 'ts' },
+    routes: (url) => (url.endsWith('/settings') ? { EnableRutorSearch: false } : [])
+  });
+  const { err } = await call((cb) => Y.Sources.active().find((p) => p.id === 'torrserver').search(turkish, cb));
+  assert.equal(err.message, 'yopt_ts_search_off');
+});
+
+test('relevance ignores diacritics: Şehir matches Sehir', () => {
+  const { Y } = load();
+  const t = Y.Torrents.normalize({ Title: 'Uzak Sehir [S01] (2024)', MagnetUri: MAGNET }, 'x');
+  assert.equal(Y.Torrents.relevant({ id: 1, original_name: 'Uzak Şehir', first_air_date: '2024-11-11' }, t), true);
+  assert.deepEqual(plain(Y.Util.queries(turkish)), ['Далекий город', 'Uzak Sehir']);
+});
+
+test('size strings to bytes', () => {
+  const { Y } = load();
+  assert.equal(Y.Torrents.bytes('700 MB'), 700 * 1024 ** 2);
+  assert.equal(Y.Torrents.bytes('2,5 ГБ'), 2.5 * 1024 ** 3);
+  assert.equal(Y.Torrents.bytes(42), 42);
+  assert.equal(Y.Torrents.bytes(''), 0);
 });

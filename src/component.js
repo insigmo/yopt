@@ -55,6 +55,7 @@ function Component(object) {
   var redraw = false;
   var token = 0;
   var engineChecked = false;
+  var report = ''; // which sources were asked and what went wrong
 
   scroll.body().append(body);
 
@@ -315,7 +316,9 @@ function Component(object) {
     }
 
     if (searching) body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_searching')));
-    else if (!list.length) body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_nothing')));
+    else if (!list.length) {
+      body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_nothing') + (report ? '. ' + report : '')));
+    }
   }
 
   function drawFiles() {
@@ -406,22 +409,25 @@ function Component(object) {
     this.activity.loader(true);
     if (!$('style[data-yopt]').length) $('body').append($(CSS).attr('data-yopt', '1'));
 
-    if (!Sources.active().length) message = Lang.t('yopt_no_parsers');
-
-    if (message) {
-      searching = false;
-      draw();
-      setTimeout(show, 0);
-      return this.render();
-    }
-
     if (pref.link) setTimeout(show, 0);
 
+    // Find TorrServer first: it is also a search source.
     TS.detect(function () {
       engineChecked = true;
-      if (!destroyed && stage === 'list') draw();
+      if (destroyed) return;
+      if (!Sources.active().length) {
+        message = Lang.t('yopt_no_parsers');
+        searching = false;
+        draw();
+        return show();
+      }
+      search();
     });
+    draw();
+    return this.render();
+  };
 
+  function search() {
     Sources.searchAll(
       movie,
       function (parser, list) {
@@ -435,16 +441,15 @@ function Component(object) {
         if (stage === 'list') draw();
         if (all.length) show();
       },
-      function () {
+      function (results, parsers) {
         if (destroyed) return;
         searching = false;
+        report = Component.report(results, parsers);
         if (stage === 'list') draw();
         show();
       }
     );
-    draw();
-    return this.render();
-  };
+  }
 
   this.start = function () {
     started = true;
@@ -508,6 +513,21 @@ function Component(object) {
     body.remove();
   };
 }
+
+// "Searched: TorrServer (5), Lampa: HTTP 0" — shown when nothing was found.
+Component.report = function (results, parsers) {
+  var byIndex = {};
+  results.forEach(function (r) {
+    byIndex[r.index] = r;
+  });
+  var parts = parsers.map(function (p, i) {
+    var r = byIndex[i];
+    if (!r) return p.name + ': timeout';
+    if (r.error) return (r.error.message || String(r.error)).indexOf(p.name) === 0 ? r.error.message : p.name + ': ' + (r.error.message || r.error);
+    return p.name + ' (' + ((r.value && r.value.length) || 0) + ')';
+  });
+  return parts.length ? Lang.t('yopt_searched') + ': ' + parts.join(', ') : '';
+};
 
 // ---------- engines ----------
 

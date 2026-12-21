@@ -22,6 +22,11 @@ var Settings = {
       param: { name: 'yopt_lampa_parser', type: 'trigger', default: true },
       field: { name: Lang.t('yopt_lampa_parser'), description: Lang.t('yopt_lampa_parser_descr') }
     });
+    Lampa.SettingsApi.addParam({
+      component: 'yopt',
+      param: { name: 'yopt_ts_search', type: 'trigger', default: true },
+      field: { name: Lang.t('yopt_ts_search') }
+    });
     input('yopt_jackett_url', 'http://192.168.1.10:9117');
     input('yopt_jackett_key', '');
     input('yopt_prowlarr_url', 'http://192.168.1.10:9696');

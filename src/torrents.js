@@ -11,19 +11,31 @@ var Torrents = {
     var t = {
       title: r.Title || r.title || '',
       tracker: r.Tracker || r.tracker || r.indexer || '',
-      size: +(r.Size || r.size || 0) || 0,
-      seeders: +(r.Seeders || r.seeders || 0) || 0,
-      peers: +(r.Peers || r.peers || r.leechers || 0) || 0,
-      magnet: r.MagnetUri || r.magnetUrl || r.magnet || '',
+      size: Torrents.bytes(r.Size || r.size),
+      seeders: +(r.Seeders || r.seeders || r.Seed || 0) || 0,
+      peers: +(r.Peers || r.peers || r.leechers || r.Peer || 0) || 0,
+      magnet: r.MagnetUri || r.magnetUrl || r.Magnet || r.magnet || '',
       link: r.Link || r.downloadUrl || r.link || '',
-      date: r.PublishDate || r.publishDate || '',
+      date: r.PublishDate || r.publishDate || r.CreateDate || '',
       from: from
     };
     // Lampa's parser puts a hash of the *title* in r.hash, so it is never read as an infohash.
-    t.hash = String(r.InfoHash || r.infoHash || Torrents.btih(t.magnet) || '').toLowerCase();
-    if (typeof t.size !== 'number' || isNaN(t.size)) t.size = 0;
+    t.hash = String(r.InfoHash || r.infoHash || r.Hash || Torrents.btih(t.magnet) || '').toLowerCase();
+    if (!t.magnet && /^magnet:/i.test(t.link)) t.magnet = t.link;
     t.rel = Release.parse(t.title);
     return t;
+  },
+
+  // Bytes from a number or a string such as "1.46 GiB" / "700 MB" / "2,3 ГБ".
+  bytes: function (v) {
+    if (typeof v === 'number') return isNaN(v) ? 0 : v;
+    var m = String(v || '').replace(',', '.').match(/([\d.]+)\s*([kmgtкмгт])?/i);
+    if (!m) return 0;
+    var n = parseFloat(m[1]);
+    if (isNaN(n)) return 0;
+    var unit = (m[2] || '').toLowerCase();
+    var pow = { k: 1, к: 1, m: 2, м: 2, g: 3, г: 3, t: 4, т: 4 }[unit] || 0;
+    return Math.round(n * Math.pow(1024, pow));
   },
 
   key: function (t) {

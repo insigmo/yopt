@@ -1,4 +1,25 @@
 // Pure helpers. No DOM, no network: everything here is unit-tested.
+var FOLD = (function () {
+  var map = {};
+  var groups = {
+    a: 'àáâãäåāăą', c: 'çćĉċč', d: 'ďđ', e: 'èéêëēĕėęě', g: 'ĝğġģ', h: 'ĥħ',
+    i: 'ìíîïĩīĭįı', j: 'ĵ', k: 'ķ', l: 'ĺļľŀł', n: 'ñńņňŉ', o: 'òóôõöøōŏő',
+    r: 'ŕŗř', s: 'śŝşšș', t: 'ţťŧț', u: 'ùúûüũūŭůűų', w: 'ŵ', y: 'ýÿŷ', z: 'źżž'
+  };
+  for (var base in groups) {
+    var chars = groups[base];
+    for (var i = 0; i < chars.length; i++) {
+      map[chars[i]] = base;
+      map[chars[i].toUpperCase()] = base.toUpperCase();
+    }
+  }
+  map['İ'] = 'I';
+  map['ß'] = 'ss';
+  map['æ'] = 'ae';
+  map['œ'] = 'oe';
+  return map;
+})();
+
 var Util = {
   isSeries: function (movie) {
     return !!(movie && (movie.first_air_date || movie.number_of_seasons || movie.original_name));
@@ -26,8 +47,32 @@ var Util = {
     return out;
   },
 
+  // Latin letters with marks -> plain ones: "Uzak Şehir" is "Uzak Sehir" on trackers.
+  fold: function (s) {
+    return String(s || '').replace(/[^\u0000-\u007f\u0400-\u04ff]/g, function (c) {
+      return FOLD[c] || c;
+    });
+  },
+
+  // What to send to search engines: the localized title first (Russian trackers
+  // name releases by it), then the original one without diacritics.
+  queries: function (movie) {
+    var list = [movie.title || movie.name, movie.original_title || movie.original_name];
+    var out = [];
+    var seen = {};
+    list.forEach(function (t) {
+      if (!t) return;
+      t = Util.fold(t);
+      var k = Util.norm(t);
+      if (!k || seen[k]) return;
+      seen[k] = true;
+      out.push(t);
+    });
+    return out;
+  },
+
   norm: function (s) {
-    return String(s || '')
+    return Util.fold(s)
       .toLowerCase()
       .replace(/ё/g, 'е')
       .replace(/[^a-z0-9а-яіїєґ]+/g, '');

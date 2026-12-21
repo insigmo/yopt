@@ -21,9 +21,9 @@ var STRINGS = {
   yopt_nothing: { ru: 'Ничего не найдено', uk: 'Нічого не знайдено', en: 'Nothing found' },
   yopt_no_video: { ru: 'В раздаче нет видео', uk: 'У роздачі немає відео', en: 'No video in this torrent' },
   yopt_no_parsers: {
-    ru: 'Нет источника раздач. Включите парсер в настройках Lampa или укажите Jackett/Prowlarr в Настройки → YOPT',
-    uk: 'Немає джерела роздач. Увімкніть парсер у налаштуваннях Lampa або вкажіть Jackett/Prowlarr у Налаштування → YOPT',
-    en: 'No torrent source. Enable the parser in Lampa settings or set Jackett/Prowlarr in Settings → YOPT'
+    ru: 'Нет источника раздач. Подключите TorrServer, включите парсер в настройках Lampa или укажите Jackett/Prowlarr в Настройки → YOPT',
+    uk: 'Немає джерела роздач. Підключіть TorrServer, увімкніть парсер у налаштуваннях Lampa або вкажіть Jackett/Prowlarr у Налаштування → YOPT',
+    en: 'No torrent source. Connect TorrServer, enable the parser in Lampa settings or set Jackett/Prowlarr in Settings → YOPT'
   },
   yopt_no_ts: {
     ru: 'Не указан TorrServer. Настройки Lampa → TorrServer',
@@ -40,6 +40,17 @@ var STRINGS = {
     uk: 'Щоб дивитися, потрібен торрент-рушій: застосунок TorrServe або Ace Stream на цьому Android, або TorrServer у Налаштування Lampa → TorrServer',
     en: 'Playback needs a torrent engine: the TorrServe or Ace Stream app on this Android, or TorrServer in Lampa settings → TorrServer'
   },
+  yopt_ts_search_off: {
+    ru: 'В TorrServer выключен поиск. Откройте TorrServer → Настройки и включите «Поиск по RuTor»',
+    uk: 'У TorrServer вимкнено пошук. Відкрийте TorrServer → Налаштування й увімкніть «Пошук по RuTor»',
+    en: 'Search is off in TorrServer. Open TorrServer → Settings and enable RuTor search'
+  },
+  yopt_ts_search: {
+    ru: 'Искать через TorrServer (RuTor)',
+    uk: 'Шукати через TorrServer (RuTor)',
+    en: 'Search through TorrServer (RuTor)'
+  },
+  yopt_searched: { ru: 'Искал', uk: 'Шукав', en: 'Searched' },
   yopt_error: { ru: 'Ошибка', uk: 'Помилка', en: 'Error' },
   yopt_timeout: { ru: 'Таймаут запросов', uk: 'Таймаут запитів', en: 'Request timeout' },
   yopt_lampa_parser: {

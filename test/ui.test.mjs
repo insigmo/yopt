@@ -41,7 +41,7 @@ function setup(storage = {}, extra = {}) {
 
   const env = load({
     appready: true,
-    storage: { torrserver_url: '127.0.0.1:8090', yopt_jackett_url: 'http://j', ...storage },
+    storage: { torrserver_url: '127.0.0.1:8090', yopt_jackett_url: 'http://j', yopt_ts_search: false, ...storage },
     routes: (url, params, body) => {
       if (url.startsWith('http://j/')) return { Results: RELEASES };
       if (url === 'http://127.0.0.1:8090/torrents' && body.action === 'add') return { hash: 'HASH1' };

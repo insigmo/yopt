@@ -41,14 +41,33 @@ var TS = {
     return { user: String(user), pass: String(Lampa.Storage.get('torrserver_password', '') || '') };
   },
 
-  post: function (body, cb) {
-    if (!TS.net) TS.net = new Lampa.Reguest();
+  headers: function () {
     var headers = {};
     var a = TS.auth();
     if (a) headers.Authorization = 'Basic ' + btoa(unescape(encodeURIComponent(a.user + ':' + a.pass)));
+    return headers;
+  },
+
+  // GET path?query from TorrServer, JSON answer.
+  get: function (path, query, cb) {
+    getJson(new Lampa.Reguest(), TS.base() + path + Util.qs(query), { dataType: 'json', headers: TS.headers() }, cb);
+  },
+
+  // TorrServer settings (BTSets), to tell whether its search is switched on.
+  settings: function (cb) {
+    TS.request('/settings', { action: 'get' }, cb);
+  },
+
+  post: function (body, cb) {
+    TS.request('/torrents', body, cb);
+  },
+
+  request: function (path, body, cb) {
+    if (!TS.net) TS.net = new Lampa.Reguest();
+    var headers = TS.headers();
     TS.net.timeout(15000);
     TS.net.silent(
-      TS.base() + '/torrents',
+      TS.base() + path,
       function (json) {
         if (typeof json === 'string') {
           try {

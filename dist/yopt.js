@@ -26,9 +26,9 @@ var STRINGS = {
   yopt_nothing: { ru: 'Ничего не найдено', uk: 'Нічого не знайдено', en: 'Nothing found' },
   yopt_no_video: { ru: 'В раздаче нет видео', uk: 'У роздачі немає відео', en: 'No video in this torrent' },
   yopt_no_parsers: {
-    ru: 'Нет источника раздач. Включите парсер в настройках Lampa или укажите Jackett/Prowlarr в Настройки → YOPT',
-    uk: 'Немає джерела роздач. Увімкніть парсер у налаштуваннях Lampa або вкажіть Jackett/Prowlarr у Налаштування → YOPT',
-    en: 'No torrent source. Enable the parser in Lampa settings or set Jackett/Prowlarr in Settings → YOPT'
+    ru: 'Нет источника раздач. Подключите TorrServer, включите парсер в настройках Lampa или укажите Jackett/Prowlarr в Настройки → YOPT',
+    uk: 'Немає джерела роздач. Підключіть TorrServer, увімкніть парсер у налаштуваннях Lampa або вкажіть Jackett/Prowlarr у Налаштування → YOPT',
+    en: 'No torrent source. Connect TorrServer, enable the parser in Lampa settings or set Jackett/Prowlarr in Settings → YOPT'
   },
   yopt_no_ts: {
     ru: 'Не указан TorrServer. Настройки Lampa → TorrServer',
@@ -45,6 +45,17 @@ var STRINGS = {
     uk: 'Щоб дивитися, потрібен торрент-рушій: застосунок TorrServe або Ace Stream на цьому Android, або TorrServer у Налаштування Lampa → TorrServer',
     en: 'Playback needs a torrent engine: the TorrServe or Ace Stream app on this Android, or TorrServer in Lampa settings → TorrServer'
   },
+  yopt_ts_search_off: {
+    ru: 'В TorrServer выключен поиск. Откройте TorrServer → Настройки и включите «Поиск по RuTor»',
+    uk: 'У TorrServer вимкнено пошук. Відкрийте TorrServer → Налаштування й увімкніть «Пошук по RuTor»',
+    en: 'Search is off in TorrServer. Open TorrServer → Settings and enable RuTor search'
+  },
+  yopt_ts_search: {
+    ru: 'Искать через TorrServer (RuTor)',
+    uk: 'Шукати через TorrServer (RuTor)',
+    en: 'Search through TorrServer (RuTor)'
+  },
+  yopt_searched: { ru: 'Искал', uk: 'Шукав', en: 'Searched' },
   yopt_error: { ru: 'Ошибка', uk: 'Помилка', en: 'Error' },
   yopt_timeout: { ru: 'Таймаут запросов', uk: 'Таймаут запитів', en: 'Request timeout' },
   yopt_lampa_parser: {
@@ -80,6 +91,27 @@ var Lang = {
 
 // ---- util.js ----
 // Pure helpers. No DOM, no network: everything here is unit-tested.
+var FOLD = (function () {
+  var map = {};
+  var groups = {
+    a: 'àáâãäåāăą', c: 'çćĉċč', d: 'ďđ', e: 'èéêëēĕėęě', g: 'ĝğġģ', h: 'ĥħ',
+    i: 'ìíîïĩīĭįı', j: 'ĵ', k: 'ķ', l: 'ĺļľŀł', n: 'ñńņňŉ', o: 'òóôõöøōŏő',
+    r: 'ŕŗř', s: 'śŝşšș', t: 'ţťŧț', u: 'ùúûüũūŭůűų', w: 'ŵ', y: 'ýÿŷ', z: 'źżž'
+  };
+  for (var base in groups) {
+    var chars = groups[base];
+    for (var i = 0; i < chars.length; i++) {
+      map[chars[i]] = base;
+      map[chars[i].toUpperCase()] = base.toUpperCase();
+    }
+  }
+  map['İ'] = 'I';
+  map['ß'] = 'ss';
+  map['æ'] = 'ae';
+  map['œ'] = 'oe';
+  return map;
+})();
+
 var Util = {
   isSeries: function (movie) {
     return !!(movie && (movie.first_air_date || movie.number_of_seasons || movie.original_name));
@@ -107,8 +139,32 @@ var Util = {
     return out;
   },
 
+  // Latin letters with marks -> plain ones: "Uzak Şehir" is "Uzak Sehir" on trackers.
+  fold: function (s) {
+    return String(s || '').replace(/[^\u0000-\u007f\u0400-\u04ff]/g, function (c) {
+      return FOLD[c] || c;
+    });
+  },
+
+  // What to send to search engines: the localized title first (Russian trackers
+  // name releases by it), then the original one without diacritics.
+  queries: function (movie) {
+    var list = [movie.title || movie.name, movie.original_title || movie.original_name];
+    var out = [];
+    var seen = {};
+    list.forEach(function (t) {
+      if (!t) return;
+      t = Util.fold(t);
+      var k = Util.norm(t);
+      if (!k || seen[k]) return;
+      seen[k] = true;
+      out.push(t);
+    });
+    return out;
+  },
+
   norm: function (s) {
-    return String(s || '')
+    return Util.fold(s)
       .toLowerCase()
       .replace(/ё/g, 'е')
       .replace(/[^a-z0-9а-яіїєґ]+/g, '');
@@ -253,6 +309,11 @@ var Settings = {
       component: 'yopt',
       param: { name: 'yopt_lampa_parser', type: 'trigger', default: true },
       field: { name: Lang.t('yopt_lampa_parser'), description: Lang.t('yopt_lampa_parser_descr') }
+    });
+    Lampa.SettingsApi.addParam({
+      component: 'yopt',
+      param: { name: 'yopt_ts_search', type: 'trigger', default: true },
+      field: { name: Lang.t('yopt_ts_search') }
     });
     input('yopt_jackett_url', 'http://192.168.1.10:9117');
     input('yopt_jackett_key', '');
@@ -575,19 +636,31 @@ var Torrents = {
     var t = {
       title: r.Title || r.title || '',
       tracker: r.Tracker || r.tracker || r.indexer || '',
-      size: +(r.Size || r.size || 0) || 0,
-      seeders: +(r.Seeders || r.seeders || 0) || 0,
-      peers: +(r.Peers || r.peers || r.leechers || 0) || 0,
-      magnet: r.MagnetUri || r.magnetUrl || r.magnet || '',
+      size: Torrents.bytes(r.Size || r.size),
+      seeders: +(r.Seeders || r.seeders || r.Seed || 0) || 0,
+      peers: +(r.Peers || r.peers || r.leechers || r.Peer || 0) || 0,
+      magnet: r.MagnetUri || r.magnetUrl || r.Magnet || r.magnet || '',
       link: r.Link || r.downloadUrl || r.link || '',
-      date: r.PublishDate || r.publishDate || '',
+      date: r.PublishDate || r.publishDate || r.CreateDate || '',
       from: from
     };
     // Lampa's parser puts a hash of the *title* in r.hash, so it is never read as an infohash.
-    t.hash = String(r.InfoHash || r.infoHash || Torrents.btih(t.magnet) || '').toLowerCase();
-    if (typeof t.size !== 'number' || isNaN(t.size)) t.size = 0;
+    t.hash = String(r.InfoHash || r.infoHash || r.Hash || Torrents.btih(t.magnet) || '').toLowerCase();
+    if (!t.magnet && /^magnet:/i.test(t.link)) t.magnet = t.link;
     t.rel = Release.parse(t.title);
     return t;
+  },
+
+  // Bytes from a number or a string such as "1.46 GiB" / "700 MB" / "2,3 ГБ".
+  bytes: function (v) {
+    if (typeof v === 'number') return isNaN(v) ? 0 : v;
+    var m = String(v || '').replace(',', '.').match(/([\d.]+)\s*([kmgtкмгт])?/i);
+    if (!m) return 0;
+    var n = parseFloat(m[1]);
+    if (isNaN(n)) return 0;
+    var unit = (m[2] || '').toLowerCase();
+    var pow = { k: 1, к: 1, m: 2, м: 2, g: 3, г: 3, t: 4, т: 4 }[unit] || 0;
+    return Math.round(n * Math.pow(1024, pow));
   },
 
   key: function (t) {
@@ -748,9 +821,9 @@ function getJson(net, url, params, cb) {
   );
 }
 
-// Searches by every title (original and localized) and merges the answers.
+// Searches by every title (localized and original) and merges the answers.
 function searchTitles(movie, one, cb) {
-  var titles = Util.titles(movie).slice(0, 2);
+  var titles = Util.queries(movie);
   var year = Util.year(movie);
   Util.parallel(
     titles.map(function (t) {
@@ -782,39 +855,52 @@ function LampaParser() {
       bool(Lampa.Storage.get('parser_use', false)) &&
       bool(Lampa.Storage.get('yopt_lampa_parser', true));
   };
+  // One Lampa parser call per title; the year is not added because Lampa
+  // passes it to the parser separately.
   this.search = function (movie, cb) {
-    var titles = Util.titles(movie);
-    var called = false;
-    function done(err, list) {
-      if (called) return;
-      called = true;
-      cb(err, list);
-    }
-    try {
-      Lampa.Parser.get(
-        {
-          search: titles[0],
-          search_one: titles[1] || titles[0],
-          search_two: titles[0],
-          movie: movie,
-          page: 1
-        },
-        function (data) {
-          var raw = (data && (data.Results || data.results)) || [];
-          done(
-            null,
-            raw.map(function (r) {
-              return Torrents.normalize(r, 'Lampa');
-            })
-          );
-        },
-        function (e) {
-          done(new Error('Lampa parser: ' + ((e && e.message) || e || 'error')));
-        }
-      );
-    } catch (e) {
-      done(e);
-    }
+    var titles = Util.queries(movie);
+    Util.parallel(
+      titles.map(function (query) {
+        return function (done) {
+          var called = false;
+          function once(err, list) {
+            if (called) return;
+            called = true;
+            done(err, list);
+          }
+          try {
+            Lampa.Parser.get(
+              { search: query, search_one: titles[0], search_two: titles[1] || titles[0], movie: movie, page: 1 },
+              function (data) {
+                var raw = (data && (data.Results || data.results)) || [];
+                once(
+                  null,
+                  raw.map(function (r) {
+                    return Torrents.normalize(r, 'Lampa');
+                  })
+                );
+              },
+              function (e) {
+                once(new Error('Lampa: ' + ((e && e.message) || e || 'error')));
+              }
+            );
+          } catch (e) {
+            once(e);
+          }
+        };
+      }),
+      Settings.timeout() * 2,
+      null,
+      function (results) {
+        var list = [];
+        var error = null;
+        results.forEach(function (r) {
+          if (r.error) error = r.error;
+          else Torrents.merge(list, r.value || []);
+        });
+        cb(!list.length && error ? error : null, list);
+      }
+    );
   };
 }
 
@@ -894,6 +980,57 @@ function Prowlarr() {
   };
 }
 
+// TorrServer's own search: RuTor built in, plus Torznab indexers set up in
+// TorrServer. Needs nothing but TorrServer itself.
+function TorrServerSearch() {
+  this.id = 'torrserver';
+  this.name = 'TorrServer';
+  this.enabled = function () {
+    return !!TS.base() && bool(Lampa.Storage.get('yopt_ts_search', true));
+  };
+  this.search = function (movie, cb) {
+    TS.settings(function (err, sets) {
+      // Old TorrServer builds have no such fields: just try the search.
+      var rutor = !sets || sets.EnableRutorSearch !== false;
+      var torznab = !!(sets && sets.EnableTorznabSearch);
+      if (!rutor && !torznab) return cb(new Error(Lang.t('yopt_ts_search_off')));
+      var paths = [];
+      if (rutor) paths.push('/search/');
+      if (torznab) paths.push('/torznab/search/');
+      searchTitles(
+        movie,
+        function (query, done) {
+          Util.parallel(
+            paths.map(function (path) {
+              return function (d) {
+                TS.get(path, { query: query }, d);
+              };
+            }),
+            Settings.timeout(),
+            null,
+            function (results) {
+              var list = [];
+              var error = null;
+              results.forEach(function (r) {
+                if (r.error) return (error = r.error);
+                var arr = Object.prototype.toString.call(r.value) === '[object Array]' ? r.value : [];
+                Torrents.merge(
+                  list,
+                  arr.map(function (x) {
+                    return Torrents.normalize(x, 'TorrServer');
+                  })
+                );
+              });
+              done(!list.length && error ? new Error('TorrServer: ' + error.message) : null, list);
+            }
+          );
+        },
+        cb
+      );
+    });
+  };
+}
+
 var Sources = {
   list: [],
 
@@ -908,7 +1045,8 @@ var Sources = {
     });
   },
 
-  // onFound(parser, torrents) fires per parser as its answer arrives.
+  // onFound(parser, torrents) fires per parser as its answer arrives;
+  // onDone(results, parsers) gets every result with its error, if any.
   searchAll: function (movie, onFound, onDone) {
     var act = this.active();
     Util.parallel(
@@ -921,7 +1059,9 @@ var Sources = {
       function (r) {
         if (!r.error && r.value && r.value.length) onFound(act[r.index], r.value);
       },
-      onDone
+      function (results) {
+        onDone(results, act);
+      }
     );
   },
 
@@ -976,14 +1116,33 @@ var TS = {
     return { user: String(user), pass: String(Lampa.Storage.get('torrserver_password', '') || '') };
   },
 
-  post: function (body, cb) {
-    if (!TS.net) TS.net = new Lampa.Reguest();
+  headers: function () {
     var headers = {};
     var a = TS.auth();
     if (a) headers.Authorization = 'Basic ' + btoa(unescape(encodeURIComponent(a.user + ':' + a.pass)));
+    return headers;
+  },
+
+  // GET path?query from TorrServer, JSON answer.
+  get: function (path, query, cb) {
+    getJson(new Lampa.Reguest(), TS.base() + path + Util.qs(query), { dataType: 'json', headers: TS.headers() }, cb);
+  },
+
+  // TorrServer settings (BTSets), to tell whether its search is switched on.
+  settings: function (cb) {
+    TS.request('/settings', { action: 'get' }, cb);
+  },
+
+  post: function (body, cb) {
+    TS.request('/torrents', body, cb);
+  },
+
+  request: function (path, body, cb) {
+    if (!TS.net) TS.net = new Lampa.Reguest();
+    var headers = TS.headers();
     TS.net.timeout(15000);
     TS.net.silent(
-      TS.base() + '/torrents',
+      TS.base() + path,
       function (json) {
         if (typeof json === 'string') {
           try {
@@ -1113,6 +1272,7 @@ function Component(object) {
   var redraw = false;
   var token = 0;
   var engineChecked = false;
+  var report = ''; // which sources were asked and what went wrong
 
   scroll.body().append(body);
 
@@ -1373,7 +1533,9 @@ function Component(object) {
     }
 
     if (searching) body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_searching')));
-    else if (!list.length) body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_nothing')));
+    else if (!list.length) {
+      body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_nothing') + (report ? '. ' + report : '')));
+    }
   }
 
   function drawFiles() {
@@ -1464,22 +1626,25 @@ function Component(object) {
     this.activity.loader(true);
     if (!$('style[data-yopt]').length) $('body').append($(CSS).attr('data-yopt', '1'));
 
-    if (!Sources.active().length) message = Lang.t('yopt_no_parsers');
-
-    if (message) {
-      searching = false;
-      draw();
-      setTimeout(show, 0);
-      return this.render();
-    }
-
     if (pref.link) setTimeout(show, 0);
 
+    // Find TorrServer first: it is also a search source.
     TS.detect(function () {
       engineChecked = true;
-      if (!destroyed && stage === 'list') draw();
+      if (destroyed) return;
+      if (!Sources.active().length) {
+        message = Lang.t('yopt_no_parsers');
+        searching = false;
+        draw();
+        return show();
+      }
+      search();
     });
+    draw();
+    return this.render();
+  };
 
+  function search() {
     Sources.searchAll(
       movie,
       function (parser, list) {
@@ -1493,16 +1658,15 @@ function Component(object) {
         if (stage === 'list') draw();
         if (all.length) show();
       },
-      function () {
+      function (results, parsers) {
         if (destroyed) return;
         searching = false;
+        report = Component.report(results, parsers);
         if (stage === 'list') draw();
         show();
       }
     );
-    draw();
-    return this.render();
-  };
+  }
 
   this.start = function () {
     started = true;
@@ -1567,6 +1731,21 @@ function Component(object) {
   };
 }
 
+// "Searched: TorrServer (5), Lampa: HTTP 0" — shown when nothing was found.
+Component.report = function (results, parsers) {
+  var byIndex = {};
+  results.forEach(function (r) {
+    byIndex[r.index] = r;
+  });
+  var parts = parsers.map(function (p, i) {
+    var r = byIndex[i];
+    if (!r) return p.name + ': timeout';
+    if (r.error) return (r.error.message || String(r.error)).indexOf(p.name) === 0 ? r.error.message : p.name + ': ' + (r.error.message || r.error);
+    return p.name + ' (' + ((r.value && r.value.length) || 0) + ')';
+  });
+  return parts.length ? Lang.t('yopt_searched') + ': ' + parts.join(', ') : '';
+};
+
 // ---------- engines ----------
 
 Component.canExternal = function () {
@@ -1618,7 +1797,7 @@ Component.playlist = function (movie, hash, episodes) {
 };
 
 // ---- main.js ----
-var VERSION = '0.3.0';
+var VERSION = '0.4.0';
 
 var ICON =
   '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24">' +
@@ -1655,6 +1834,7 @@ function start() {
 
   Lang.init();
   Settings.init();
+  Sources.register(new TorrServerSearch());
   Sources.register(new LampaParser());
   Sources.register(new Jackett());
   Sources.register(new Prowlarr());

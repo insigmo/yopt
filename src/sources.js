@@ -37,9 +37,9 @@ function getJson(net, url, params, cb) {
   );
 }
 
-// Searches by every title (original and localized) and merges the answers.
+// Searches by every title (localized and original) and merges the answers.
 function searchTitles(movie, one, cb) {
-  var titles = Util.titles(movie).slice(0, 2);
+  var titles = Util.queries(movie);
   var year = Util.year(movie);
   Util.parallel(
     titles.map(function (t) {
@@ -71,39 +71,52 @@ function LampaParser() {
       bool(Lampa.Storage.get('parser_use', false)) &&
       bool(Lampa.Storage.get('yopt_lampa_parser', true));
   };
+  // One Lampa parser call per title; the year is not added because Lampa
+  // passes it to the parser separately.
   this.search = function (movie, cb) {
-    var titles = Util.titles(movie);
-    var called = false;
-    function done(err, list) {
-      if (called) return;
-      called = true;
-      cb(err, list);
-    }
-    try {
-      Lampa.Parser.get(
-        {
-          search: titles[0],
-          search_one: titles[1] || titles[0],
-          search_two: titles[0],
-          movie: movie,
-          page: 1
-        },
-        function (data) {
-          var raw = (data && (data.Results || data.results)) || [];
-          done(
-            null,
-            raw.map(function (r) {
-              return Torrents.normalize(r, 'Lampa');
-            })
-          );
-        },
-        function (e) {
-          done(new Error('Lampa parser: ' + ((e && e.message) || e || 'error')));
-        }
-      );
-    } catch (e) {
-      done(e);
-    }
+    var titles = Util.queries(movie);
+    Util.parallel(
+      titles.map(function (query) {
+        return function (done) {
+          var called = false;
+          function once(err, list) {
+            if (called) return;
+            called = true;
+            done(err, list);
+          }
+          try {
+            Lampa.Parser.get(
+              { search: query, search_one: titles[0], search_two: titles[1] || titles[0], movie: movie, page: 1 },
+              function (data) {
+                var raw = (data && (data.Results || data.results)) || [];
+                once(
+                  null,
+                  raw.map(function (r) {
+                    return Torrents.normalize(r, 'Lampa');
+                  })
+                );
+              },
+              function (e) {
+                once(new Error('Lampa: ' + ((e && e.message) || e || 'error')));
+              }
+            );
+          } catch (e) {
+            once(e);
+          }
+        };
+      }),
+      Settings.timeout() * 2,
+      null,
+      function (results) {
+        var list = [];
+        var error = null;
+        results.forEach(function (r) {
+          if (r.error) error = r.error;
+          else Torrents.merge(list, r.value || []);
+        });
+        cb(!list.length && error ? error : null, list);
+      }
+    );
   };
 }
 
@@ -183,6 +196,57 @@ function Prowlarr() {
   };
 }
 
+// TorrServer's own search: RuTor built in, plus Torznab indexers set up in
+// TorrServer. Needs nothing but TorrServer itself.
+function TorrServerSearch() {
+  this.id = 'torrserver';
+  this.name = 'TorrServer';
+  this.enabled = function () {
+    return !!TS.base() && bool(Lampa.Storage.get('yopt_ts_search', true));
+  };
+  this.search = function (movie, cb) {
+    TS.settings(function (err, sets) {
+      // Old TorrServer builds have no such fields: just try the search.
+      var rutor = !sets || sets.EnableRutorSearch !== false;
+      var torznab = !!(sets && sets.EnableTorznabSearch);
+      if (!rutor && !torznab) return cb(new Error(Lang.t('yopt_ts_search_off')));
+      var paths = [];
+      if (rutor) paths.push('/search/');
+      if (torznab) paths.push('/torznab/search/');
+      searchTitles(
+        movie,
+        function (query, done) {
+          Util.parallel(
+            paths.map(function (path) {
+              return function (d) {
+                TS.get(path, { query: query }, d);
+              };
+            }),
+            Settings.timeout(),
+            null,
+            function (results) {
+              var list = [];
+              var error = null;
+              results.forEach(function (r) {
+                if (r.error) return (error = r.error);
+                var arr = Object.prototype.toString.call(r.value) === '[object Array]' ? r.value : [];
+                Torrents.merge(
+                  list,
+                  arr.map(function (x) {
+                    return Torrents.normalize(x, 'TorrServer');
+                  })
+                );
+              });
+              done(!list.length && error ? new Error('TorrServer: ' + error.message) : null, list);
+            }
+          );
+        },
+        cb
+      );
+    });
+  };
+}
+
 var Sources = {
   list: [],
 
@@ -197,7 +261,8 @@ var Sources = {
     });
   },
 
-  // onFound(parser, torrents) fires per parser as its answer arrives.
+  // onFound(parser, torrents) fires per parser as its answer arrives;
+  // onDone(results, parsers) gets every result with its error, if any.
   searchAll: function (movie, onFound, onDone) {
     var act = this.active();
     Util.parallel(
@@ -210,7 +275,9 @@ var Sources = {
       function (r) {
         if (!r.error && r.value && r.value.length) onFound(act[r.index], r.value);
       },
-      onDone
+      function (results) {
+        onDone(results, act);
+      }
     );
   },
 

@@ -15,6 +15,18 @@ test('pickEpisode: continue last, jump past a finished one, else first unwatched
   assert.equal(C.pickEpisode([], {}, []), -1);
 });
 
+test('report: counts per source, errors, timeouts', () => {
+  const parsers = [{ name: 'TorrServer' }, { name: 'Lampa' }, { name: 'Jackett' }];
+  const text = C.report(
+    [
+      { index: 0, value: [] },
+      { index: 1, error: { message: 'Lampa: HTTP 0' } }
+    ],
+    parsers
+  );
+  assert.equal(text, 'yopt_searched: TorrServer (0), Lampa: HTTP 0, Jackett: timeout');
+});
+
 test('playlist: TorrServer stream per episode, Lampa timeline keys', () => {
   const list = C.playlist({ original_name: 'X', name: 'Икс' }, 'abc', [
     { id: 1, name: 'X.S01E01.mkv', season: 1, episode: 1 },
