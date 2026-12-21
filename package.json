@@ -1,0 +1,11 @@
+{
+  "name": "yopt",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lampa plugin: online playback straight from the sources, no server, no proxy",
+  "license": "GPL-3.0",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node --test test/*.test.mjs"
+  }
+}
