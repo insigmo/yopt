@@ -12,7 +12,7 @@ you already use with Lampa, and the player reads the stream straight from TorrSe
 In Lampa: **Settings → Extensions → Add plugin**, then enter:
 
 ```
-https://cdn.jsdelivr.net/gh/insigmo/yopt@master/dist/yopt.js
+https://insigmo.github.io/y.js
 ```
 
 What it needs:
@@ -22,6 +22,11 @@ What it needs:
 - **At least one torrent source**:
   - the parser already set up in Lampa (Settings → Parser: Jackett, Prowlarr…), on by default;
   - and/or your own Jackett or Prowlarr in Settings → YOPT.
+
+The short address is a loader in the [insigmo.github.io](https://github.com/insigmo/insigmo.github.io)
+repository. It pulls `https://insigmo.github.io/yopt/yopt.js`, which this repository publishes to
+GitHub Pages on every push that changes `dist/` (`.github/workflows/pages.yml`), so updates reach
+users within a minute or two.
 
 ## How it works
 
