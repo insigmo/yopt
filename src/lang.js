@@ -30,6 +30,16 @@ var STRINGS = {
     uk: 'Не вказано TorrServer. Налаштування Lampa → TorrServer',
     en: 'TorrServer is not set. Lampa settings → TorrServer'
   },
+  yopt_external: {
+    ru: 'Открываю в торрент-приложении…',
+    uk: 'Відкриваю в торрент-застосунку…',
+    en: 'Opening in the torrent app…'
+  },
+  yopt_no_engine: {
+    ru: 'Чтобы смотреть, нужен торрент-движок: приложение TorrServe или Ace Stream на этом Android, либо TorrServer в Настройки Lampa → TorrServer',
+    uk: 'Щоб дивитися, потрібен торрент-рушій: застосунок TorrServe або Ace Stream на цьому Android, або TorrServer у Налаштування Lampa → TorrServer',
+    en: 'Playback needs a torrent engine: the TorrServe or Ace Stream app on this Android, or TorrServer in Lampa settings → TorrServer'
+  },
   yopt_error: { ru: 'Ошибка', uk: 'Помилка', en: 'Error' },
   yopt_timeout: { ru: 'Таймаут запросов', uk: 'Таймаут запитів', en: 'Request timeout' },
   yopt_lampa_parser: {

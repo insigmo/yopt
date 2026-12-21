@@ -25,8 +25,17 @@ https://cdn.jsdelivr.net/gh/insigmo/yopt/y.js
 
 What it needs:
 
-- **TorrServer**, set in Lampa's own settings (Settings → TorrServer). Both addresses and the
-  login are picked up. A separate address can be set in Settings → YOPT.
+- **A torrent engine.** You do not have to run a server; any of these works:
+  - **Android without anything extra:** opening a release hands it to an installed torrent app
+    (TorrServe, Ace Stream…) through Lampa's own Android hand-off. The app plays it and you pick
+    the file there.
+  - **The TorrServe app on the same Android device:** found by itself at `127.0.0.1:8090`, no
+    settings. Then episodes are picked from tiles inside Lampa, with progress and auto-next.
+  - **TorrServer elsewhere**, set in Lampa's settings (Settings → TorrServer), both addresses and
+    the login are picked up, or a separate address in Settings → YOPT.
+
+  Tizen, webOS and the browser cannot run a torrent engine themselves, so there a TorrServer
+  address is needed.
 - **At least one torrent source**:
   - the parser already set up in Lampa (Settings → Parser: Jackett, Prowlarr…), on by default;
   - and/or your own Jackett or Prowlarr in Settings → YOPT.

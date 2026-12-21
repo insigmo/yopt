@@ -1,6 +1,6 @@
 {
   "name": "yopt",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Lampa plugin: torrents as tiles (voice, quality, season, episode), played through TorrServer, no server of its own",
   "license": "GPL-3.0",

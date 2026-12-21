@@ -25,7 +25,7 @@ var CSS =
   '.yopt-bar{position:absolute;left:0;bottom:0;height:.28em;background:#e33}' +
   '.yopt-play{min-width:16em}' +
   '.yopt-play .yopt-tile__name{font-size:1.4em}' +
-  '.yopt-msg{padding:2em .2em;opacity:.7;font-size:1.2em}' +
+  '.yopt-msg{padding:1.5em .2em;opacity:.7;font-size:1.2em;white-space:normal;line-height:1.4;max-width:40em}' +
   '</style>';
 
 var MAX_TILES = 80;
@@ -54,6 +54,7 @@ function Component(object) {
   var destroyed = false;
   var redraw = false;
   var token = 0;
+  var engineChecked = false;
 
   scroll.body().append(body);
 
@@ -98,6 +99,18 @@ function Component(object) {
   // ---------- open & play ----------
 
   function openTorrent(t, resume) {
+    // No TorrServer: on Android hand the torrent to an installed torrent app.
+    if (!TS.base()) {
+      if (Component.external(t, movie)) {
+        remember({ hash: t.hash || '', link: t.magnet || t.link, title: t.title });
+        Lampa.Noty.show(Lang.t('yopt_external'));
+        redraw = true;
+      } else {
+        Lampa.Noty.show(Lang.t('yopt_no_engine'));
+      }
+      return;
+    }
+
     listFocus = focusKey;
     stage = 'files';
     opened = { torrent: t, hash: '', videos: null, seasons: [], season: 0 };
@@ -238,6 +251,10 @@ function Component(object) {
     if (message) {
       body.append($('<div class="yopt-msg"></div>').text(message));
       return;
+    }
+
+    if (engineChecked && !TS.base() && !Component.canExternal()) {
+      body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_no_engine')));
     }
 
     var f = Torrents.facets(all);
@@ -389,8 +406,7 @@ function Component(object) {
     this.activity.loader(true);
     if (!$('style[data-yopt]').length) $('body').append($(CSS).attr('data-yopt', '1'));
 
-    if (!TS.base()) message = Lang.t('yopt_no_ts');
-    else if (!Sources.active().length) message = Lang.t('yopt_no_parsers');
+    if (!Sources.active().length) message = Lang.t('yopt_no_parsers');
 
     if (message) {
       searching = false;
@@ -400,6 +416,11 @@ function Component(object) {
     }
 
     if (pref.link) setTimeout(show, 0);
+
+    TS.detect(function () {
+      engineChecked = true;
+      if (!destroyed && stage === 'list') draw();
+    });
 
     Sources.searchAll(
       movie,
@@ -487,6 +508,28 @@ function Component(object) {
     body.remove();
   };
 }
+
+// ---------- engines ----------
+
+Component.canExternal = function () {
+  return !!(Lampa.Platform && Lampa.Platform.is && Lampa.Platform.is('android') && Lampa.Android && Lampa.Android.openTorrent);
+};
+
+// Lampa's own Android hand-off: the torrent app (TorrServe, Ace Stream...) gets
+// the magnet and plays it; the user picks the file there.
+Component.external = function (t, movie) {
+  if (!Component.canExternal()) return false;
+  Lampa.Android.openTorrent({
+    object: {
+      MagnetUri: t.magnet,
+      Link: t.link,
+      Title: t.title,
+      poster: movie.poster_path ? 'https://image.tmdb.org/t/p/w300' + movie.poster_path : ''
+    },
+    movie: movie
+  });
+  return true;
+};
 
 // ---------- pure choices, unit-tested ----------
 

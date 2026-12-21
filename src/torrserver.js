@@ -4,12 +4,34 @@
 // Uses Lampa's own TorrServer settings unless YOPT has its own address.
 var TS = {
   net: null,
+  found: '', // a TorrServer found on this device by detect()
+  LOCAL: 'http://127.0.0.1:8090',
 
   base: function () {
     var own = Lampa.Storage.get('yopt_ts_url', '');
     if (own) return cleanUrl(own);
     var two = Lampa.Storage.get('torrserver_use_link', 'one') === 'two';
-    return cleanUrl(Lampa.Storage.get(two ? 'torrserver_url_two' : 'torrserver_url', ''));
+    return cleanUrl(Lampa.Storage.get(two ? 'torrserver_url_two' : 'torrserver_url', '')) || TS.found;
+  },
+
+  // Looks for TorrServer on this device (the TorrServe app on Android listens on
+  // 127.0.0.1:8090), so nothing has to be set up when that app is installed.
+  detect: function (cb) {
+    if (TS.base()) return cb(TS.base());
+    var net = new Lampa.Reguest();
+    net.timeout(1500);
+    net.silent(
+      TS.LOCAL + '/echo',
+      function () {
+        TS.found = TS.LOCAL;
+        cb(TS.found);
+      },
+      function () {
+        cb('');
+      },
+      false,
+      { dataType: 'text' }
+    );
   },
 
   auth: function () {

@@ -17,11 +17,11 @@ const RELEASES = [
 ];
 const FILES = [3, 1, 2].map((n) => ({ id: n, path: 'The Boys S01/The.Boys.S01E0' + n + '.mkv', length: 1e9 }));
 
-function setup(storage = {}) {
+function setup(storage = {}, extra = {}) {
   const dom = new JSDOM('<!doctype html><body></body>');
   const $ = require('jquery/factory').jQueryFactory(dom.window);
   const ctrl = {};
-  const ui = { played: [], playlists: [], focused: null, back: 0 };
+  const ui = { played: [], playlists: [], focused: null, back: 0, noty: [], external: [] };
 
   class Scroll {
     constructor() {
@@ -46,6 +46,7 @@ function setup(storage = {}) {
       if (url.startsWith('http://j/')) return { Results: RELEASES };
       if (url === 'http://127.0.0.1:8090/torrents' && body.action === 'add') return { hash: 'HASH1' };
       if (url === 'http://127.0.0.1:8090/torrents' && body.action === 'get') return { file_stats: FILES };
+      if (url === 'http://127.0.0.1:8090/echo') return extra.localTs ? 'MatriX.135' : { status: 0 };
       return { status: 404 };
     },
     lampa: {
@@ -59,7 +60,8 @@ function setup(storage = {}) {
       },
       Activity: { backward: () => ui.back++, push: () => {} },
       Player: { play: (e) => ui.played.push(e), playlist: (l) => ui.playlists.push(l) },
-      Noty: { show: () => {} }
+      Noty: { show: (m) => ui.noty.push(m) },
+      ...extra
     },
     globals: { $, Navigator: { canmove: () => true, move: () => {} } }
   });
@@ -157,10 +159,41 @@ test('movie: several video files show as file tiles, Enter plays one', async () 
   assert.equal(t.ui.played[0].timeline.hash, 'h(The Matrix)');
 });
 
-test('no TorrServer: clear message instead of a search', async () => {
+test('no TorrServer anywhere, not Android: releases still listed, hint shown, Enter explains', async () => {
   const t = setup({ torrserver_url: '' });
   t.open(show);
-  await tick();
-  assert.match(t.$('.yopt-msg').text(), /yopt_no_ts/);
-  assert.equal(t.env.calls.requests.length, 0);
+  await tick(40);
+  assert.equal(t.tiles('.yopt-tor').length, 2, 'search works without an engine');
+  assert.match(t.$('.yopt-msg').text(), /yopt_no_engine/);
+  t.tiles('.yopt-tor').first().trigger('hover:enter');
+  assert.deepEqual(t.ui.noty, ['yopt_no_engine']);
+  assert.equal(t.tiles('.yopt-ep').length, 0);
+});
+
+test('TorrServe app on the device is found at 127.0.0.1:8090 without any setting', async () => {
+  const t = setup({ torrserver_url: '' }, { localTs: true });
+  t.open(show);
+  await tick(40);
+  assert.equal(t.$('.yopt-msg').length, 0);
+  t.tiles('.yopt-tor').first().trigger('hover:enter');
+  await tick(40);
+  assert.equal(t.tiles('.yopt-ep').length, 3);
+});
+
+test('Android without TorrServer: the release goes to the torrent app', async () => {
+  const opened = [];
+  const t = setup(
+    { torrserver_url: '' },
+    { Platform: { is: (p) => p === 'android' }, Android: { openTorrent: (o) => opened.push(o) } }
+  );
+  t.open({ ...show, poster_path: '/p.jpg' });
+  await tick(40);
+  assert.equal(t.$('.yopt-msg').length, 0, 'no hint: Android can hand off');
+  t.tiles('.yopt-tor').first().trigger('hover:enter');
+  assert.equal(opened.length, 1);
+  assert.equal(opened[0].object.MagnetUri, 'magnet:?xt=urn:btih:' + 'b'.repeat(40));
+  assert.equal(opened[0].object.poster, 'https://image.tmdb.org/t/p/w300/p.jpg');
+  assert.equal(opened[0].movie.id, 7);
+  assert.deepEqual(t.ui.noty, ['yopt_external']);
+  assert.equal(t.env.store.yopt_choice.tv_7.link, 'magnet:?xt=urn:btih:' + 'b'.repeat(40));
 });

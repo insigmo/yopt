@@ -35,6 +35,16 @@ var STRINGS = {
     uk: 'Не вказано TorrServer. Налаштування Lampa → TorrServer',
     en: 'TorrServer is not set. Lampa settings → TorrServer'
   },
+  yopt_external: {
+    ru: 'Открываю в торрент-приложении…',
+    uk: 'Відкриваю в торрент-застосунку…',
+    en: 'Opening in the torrent app…'
+  },
+  yopt_no_engine: {
+    ru: 'Чтобы смотреть, нужен торрент-движок: приложение TorrServe или Ace Stream на этом Android, либо TorrServer в Настройки Lampa → TorrServer',
+    uk: 'Щоб дивитися, потрібен торрент-рушій: застосунок TorrServe або Ace Stream на цьому Android, або TorrServer у Налаштування Lampa → TorrServer',
+    en: 'Playback needs a torrent engine: the TorrServe or Ace Stream app on this Android, or TorrServer in Lampa settings → TorrServer'
+  },
   yopt_error: { ru: 'Ошибка', uk: 'Помилка', en: 'Error' },
   yopt_timeout: { ru: 'Таймаут запросов', uk: 'Таймаут запитів', en: 'Request timeout' },
   yopt_lampa_parser: {
@@ -929,12 +939,34 @@ var Sources = {
 // Uses Lampa's own TorrServer settings unless YOPT has its own address.
 var TS = {
   net: null,
+  found: '', // a TorrServer found on this device by detect()
+  LOCAL: 'http://127.0.0.1:8090',
 
   base: function () {
     var own = Lampa.Storage.get('yopt_ts_url', '');
     if (own) return cleanUrl(own);
     var two = Lampa.Storage.get('torrserver_use_link', 'one') === 'two';
-    return cleanUrl(Lampa.Storage.get(two ? 'torrserver_url_two' : 'torrserver_url', ''));
+    return cleanUrl(Lampa.Storage.get(two ? 'torrserver_url_two' : 'torrserver_url', '')) || TS.found;
+  },
+
+  // Looks for TorrServer on this device (the TorrServe app on Android listens on
+  // 127.0.0.1:8090), so nothing has to be set up when that app is installed.
+  detect: function (cb) {
+    if (TS.base()) return cb(TS.base());
+    var net = new Lampa.Reguest();
+    net.timeout(1500);
+    net.silent(
+      TS.LOCAL + '/echo',
+      function () {
+        TS.found = TS.LOCAL;
+        cb(TS.found);
+      },
+      function () {
+        cb('');
+      },
+      false,
+      { dataType: 'text' }
+    );
   },
 
   auth: function () {
@@ -1051,7 +1083,7 @@ var CSS =
   '.yopt-bar{position:absolute;left:0;bottom:0;height:.28em;background:#e33}' +
   '.yopt-play{min-width:16em}' +
   '.yopt-play .yopt-tile__name{font-size:1.4em}' +
-  '.yopt-msg{padding:2em .2em;opacity:.7;font-size:1.2em}' +
+  '.yopt-msg{padding:1.5em .2em;opacity:.7;font-size:1.2em;white-space:normal;line-height:1.4;max-width:40em}' +
   '</style>';
 
 var MAX_TILES = 80;
@@ -1080,6 +1112,7 @@ function Component(object) {
   var destroyed = false;
   var redraw = false;
   var token = 0;
+  var engineChecked = false;
 
   scroll.body().append(body);
 
@@ -1124,6 +1157,18 @@ function Component(object) {
   // ---------- open & play ----------
 
   function openTorrent(t, resume) {
+    // No TorrServer: on Android hand the torrent to an installed torrent app.
+    if (!TS.base()) {
+      if (Component.external(t, movie)) {
+        remember({ hash: t.hash || '', link: t.magnet || t.link, title: t.title });
+        Lampa.Noty.show(Lang.t('yopt_external'));
+        redraw = true;
+      } else {
+        Lampa.Noty.show(Lang.t('yopt_no_engine'));
+      }
+      return;
+    }
+
     listFocus = focusKey;
     stage = 'files';
     opened = { torrent: t, hash: '', videos: null, seasons: [], season: 0 };
@@ -1264,6 +1309,10 @@ function Component(object) {
     if (message) {
       body.append($('<div class="yopt-msg"></div>').text(message));
       return;
+    }
+
+    if (engineChecked && !TS.base() && !Component.canExternal()) {
+      body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_no_engine')));
     }
 
     var f = Torrents.facets(all);
@@ -1415,8 +1464,7 @@ function Component(object) {
     this.activity.loader(true);
     if (!$('style[data-yopt]').length) $('body').append($(CSS).attr('data-yopt', '1'));
 
-    if (!TS.base()) message = Lang.t('yopt_no_ts');
-    else if (!Sources.active().length) message = Lang.t('yopt_no_parsers');
+    if (!Sources.active().length) message = Lang.t('yopt_no_parsers');
 
     if (message) {
       searching = false;
@@ -1426,6 +1474,11 @@ function Component(object) {
     }
 
     if (pref.link) setTimeout(show, 0);
+
+    TS.detect(function () {
+      engineChecked = true;
+      if (!destroyed && stage === 'list') draw();
+    });
 
     Sources.searchAll(
       movie,
@@ -1514,6 +1567,28 @@ function Component(object) {
   };
 }
 
+// ---------- engines ----------
+
+Component.canExternal = function () {
+  return !!(Lampa.Platform && Lampa.Platform.is && Lampa.Platform.is('android') && Lampa.Android && Lampa.Android.openTorrent);
+};
+
+// Lampa's own Android hand-off: the torrent app (TorrServe, Ace Stream...) gets
+// the magnet and plays it; the user picks the file there.
+Component.external = function (t, movie) {
+  if (!Component.canExternal()) return false;
+  Lampa.Android.openTorrent({
+    object: {
+      MagnetUri: t.magnet,
+      Link: t.link,
+      Title: t.title,
+      poster: movie.poster_path ? 'https://image.tmdb.org/t/p/w300' + movie.poster_path : ''
+    },
+    movie: movie
+  });
+  return true;
+};
+
 // ---------- pure choices, unit-tested ----------
 
 // The episode to focus: the last one watched, or the next one if it was
@@ -1543,7 +1618,7 @@ Component.playlist = function (movie, hash, episodes) {
 };
 
 // ---- main.js ----
-var VERSION = '0.2.0';
+var VERSION = '0.3.0';
 
 var ICON =
   '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24">' +
