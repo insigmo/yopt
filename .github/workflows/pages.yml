@@ -1,12 +1,13 @@
 # Publishes dist/ to GitHub Pages: https://insigmo.github.io/yopt/yopt.js
-# The short address https://insigmo.github.io/y.js (repo insigmo.github.io)
-# is a loader that pulls this file, so every push here reaches users in a minute.
+# Install addresses (both are small loaders that pull the plugin):
+#   https://insigmo.github.io/y.js              (repo insigmo.github.io)
+#   https://cdn.jsdelivr.net/gh/insigmo/yopt/y.js  (old TVs and boxes that cannot open github.io)
 name: pages
 
 on:
   push:
     branches: [master]
-    paths: ['dist/**', '.github/workflows/pages.yml']
+    paths: ['dist/**', 'y.js', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -31,3 +32,10 @@ jobs:
           path: dist
       - id: deploy
         uses: actions/deploy-pages@v4
+      # jsDelivr keeps branch files up to 12 h; drop its copy so the
+      # compatible address serves this push right away.
+      - name: Purge jsDelivr cache
+        run: |
+          for f in dist/yopt.js y.js; do
+            curl -fsS "https://purge.jsdelivr.net/gh/insigmo/yopt/$f" -o /dev/null || echo "purge failed: $f"
+          done

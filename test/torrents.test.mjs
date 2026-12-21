@@ -17,6 +17,11 @@ test('normalize: Jackett and Prowlarr shapes, hash from magnet', () => {
   assert.equal(p.hash, 'ff');
 });
 
+test('Lampa title hash is not taken for an infohash', () => {
+  const { Y } = load();
+  assert.equal(Y.Torrents.normalize({ Title: 'A', hash: 123456, Link: 'http://x' }, 'Lampa').hash, '');
+});
+
 test('merge: duplicates by hash and torrents without links dropped', () => {
   const { Y } = load();
   const a = Y.Torrents.normalize({ Title: 'A', MagnetUri: MAGNET }, 'x');

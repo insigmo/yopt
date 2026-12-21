@@ -1,6 +1,6 @@
 // Interface strings. Lampa picks the language from its own settings.
 var STRINGS = {
-  yopt_watch: { ru: 'Смотреть', uk: 'Дивитися', en: 'Watch' },
+  yopt_watch: { ru: 'Торренты · YOPT', uk: 'Торренти · YOPT', en: 'Torrents · YOPT' },
   yopt_title: { ru: 'Торренты', uk: 'Торренти', en: 'Torrents' },
   yopt_continue: { ru: 'Продолжить', uk: 'Продовжити', en: 'Continue' },
   yopt_voice: { ru: 'Озвучка', uk: 'Озвучення', en: 'Voice' },

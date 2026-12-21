@@ -19,7 +19,8 @@ var Torrents = {
       date: r.PublishDate || r.publishDate || '',
       from: from
     };
-    t.hash = String(r.InfoHash || r.infoHash || r.hash || Torrents.btih(t.magnet) || '').toLowerCase();
+    // Lampa's parser puts a hash of the *title* in r.hash, so it is never read as an infohash.
+    t.hash = String(r.InfoHash || r.infoHash || Torrents.btih(t.magnet) || '').toLowerCase();
     if (typeof t.size !== 'number' || isNaN(t.size)) t.size = 0;
     t.rel = Release.parse(t.title);
     return t;

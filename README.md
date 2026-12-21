@@ -15,6 +15,14 @@ In Lampa: **Settings → Extensions → Add plugin**, then enter:
 https://insigmo.github.io/y.js
 ```
 
+If Lampa says it could not check the plugin, the device could not download it. Check that the
+address starts with `https://`. Older TVs and Android boxes may not accept the github.io certificate;
+on those, use this address instead:
+
+```
+https://cdn.jsdelivr.net/gh/insigmo/yopt/y.js
+```
+
 What it needs:
 
 - **TorrServer**, set in Lampa's own settings (Settings → TorrServer). Both addresses and the
@@ -23,10 +31,11 @@ What it needs:
   - the parser already set up in Lampa (Settings → Parser: Jackett, Prowlarr…), on by default;
   - and/or your own Jackett or Prowlarr in Settings → YOPT.
 
-The short address is a loader in the [insigmo.github.io](https://github.com/insigmo/insigmo.github.io)
-repository. It pulls `https://insigmo.github.io/yopt/yopt.js`, which this repository publishes to
-GitHub Pages on every push that changes `dist/` (`.github/workflows/pages.yml`), so updates reach
-users within a minute or two.
+Both addresses are small loaders. The short one lives in the [insigmo.github.io](https://github.com/insigmo/insigmo.github.io)
+repository, the other is `y.js` here. Each pulls the plugin from GitHub Pages or jsDelivr and
+falls back to the other one. This repository publishes `dist/` to
+GitHub Pages on every push that changes it and clears the jsDelivr cache
+(`.github/workflows/pages.yml`), so updates reach users within a minute or two.
 
 ## How it works
 
