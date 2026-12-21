@@ -32,10 +32,18 @@ jobs:
           path: dist
       - id: deploy
         uses: actions/deploy-pages@v4
-      # jsDelivr keeps branch files up to 12 h; drop its copy so the
-      # compatible address serves this push right away.
+      # jsDelivr keeps branch files up to 12 h and may still resolve the
+      # previous commit right after a push: purge until it serves this build.
       - name: Purge jsDelivr cache
         run: |
-          for f in dist/yopt.js y.js; do
-            curl -fsS "https://purge.jsdelivr.net/gh/insigmo/yopt/$f" -o /dev/null || echo "purge failed: $f"
+          want=$(sha256sum dist/yopt.js | cut -d' ' -f1)
+          for attempt in 1 2 3 4 5 6 7 8; do
+            for f in dist/yopt.js y.js; do
+              curl -fsS "https://purge.jsdelivr.net/gh/insigmo/yopt/$f" -o /dev/null || echo "purge failed: $f"
+            done
+            sleep 20
+            got=$(curl -fsS "https://cdn.jsdelivr.net/gh/insigmo/yopt/dist/yopt.js?check=$attempt" | sha256sum | cut -d' ' -f1)
+            if [ "$got" = "$want" ]; then echo "jsDelivr serves this build (attempt $attempt)"; exit 0; fi
+            echo "attempt $attempt: jsDelivr still serves an older build"
           done
+          echo "::warning::jsDelivr did not pick up this build yet; it will within 12 h"
