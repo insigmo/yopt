@@ -46,10 +46,22 @@ var STRINGS = {
     en: 'Playback needs a torrent engine: the TorrServe or Ace Stream app on this Android, or TorrServer in Lampa settings → TorrServer'
   },
   yopt_ts_search_off: {
-    ru: 'В TorrServer выключен поиск. Откройте TorrServer → Настройки и включите «Поиск по RuTor»',
-    uk: 'У TorrServer вимкнено пошук. Відкрийте TorrServer → Налаштування й увімкніть «Пошук по RuTor»',
-    en: 'Search is off in TorrServer. Open TorrServer → Settings and enable RuTor search'
+    ru: 'в TorrServer выключен поиск RuTor',
+    uk: 'у TorrServer вимкнено пошук RuTor',
+    en: 'RuTor search is off in TorrServer'
   },
+  yopt_rutor_offer: {
+    ru: 'Можно искать прямо через TorrServer: включите в нём поиск RuTor кнопкой ниже. TorrServer скачает базу раздач, она займёт около 500 МБ оперативной памяти на устройстве, где он стоит. Если памяти жалко, укажите Jackett: Настройки Lampa → Парсер.',
+    uk: 'Можна шукати просто через TorrServer: увімкніть у ньому пошук RuTor кнопкою нижче. TorrServer завантажить базу роздач, вона займе близько 500 МБ оперативної пам’яті на пристрої, де він стоїть. Якщо пам’яті шкода, вкажіть Jackett: Налаштування Lampa → Парсер.',
+    en: 'You can search right through TorrServer: turn on its RuTor search with the button below. TorrServer then downloads the release base, which takes about 500 MB of RAM on the device it runs on. To save memory, set Jackett instead: Lampa settings → Parser.'
+  },
+  yopt_rutor_enable: { ru: 'Включить поиск RuTor', uk: 'Увімкнути пошук RuTor', en: 'Turn on RuTor search' },
+  yopt_rutor_enabled: {
+    ru: 'Поиск RuTor включён. TorrServer загружает базу, ищу снова через 30 секунд…',
+    uk: 'Пошук RuTor увімкнено. TorrServer завантажує базу, шукаю знову через 30 секунд…',
+    en: 'RuTor search is on. TorrServer is loading the base; searching again in 30 seconds…'
+  },
+  yopt_retry: { ru: 'Искать снова', uk: 'Шукати знову', en: 'Search again' },
   yopt_ts_search: {
     ru: 'Искать через TorrServer (RuTor)',
     uk: 'Шукати через TorrServer (RuTor)',
@@ -993,7 +1005,11 @@ function TorrServerSearch() {
       // Old TorrServer builds have no such fields: just try the search.
       var rutor = !sets || sets.EnableRutorSearch !== false;
       var torznab = !!(sets && sets.EnableTorznabSearch);
-      if (!rutor && !torznab) return cb(new Error(Lang.t('yopt_ts_search_off')));
+      if (!rutor && !torznab) {
+        var off = new Error(Lang.t('yopt_ts_search_off'));
+        off.code = 'ts_search_off';
+        return cb(off);
+      }
       var paths = [];
       if (rutor) paths.push('/search/');
       if (torznab) paths.push('/torznab/search/');
@@ -1154,11 +1170,27 @@ var TS = {
         cb(null, json || {});
       },
       function (xhr) {
+        // "set" answers 200 with an empty body, which a JSON request reports as an error.
+        if (xhr && xhr.status === 200) return cb(null, {});
         cb(new Error('TorrServer: HTTP ' + ((xhr && xhr.status) || 0)));
       },
       JSON.stringify(body),
       { dataType: 'json', headers: headers }
     );
+  },
+
+  // Turns on TorrServer's RuTor search. "set" replaces every setting, so the
+  // current ones are read first and sent back with this one field changed.
+  // TorrServer then downloads the RuTor base (about 500 MB of RAM).
+  enableRutor: function (cb) {
+    TS.settings(function (err, sets) {
+      if (err) return cb(err);
+      if (!sets || typeof sets !== 'object' || !('EnableRutorSearch' in sets)) {
+        return cb(new Error('TorrServer: no RuTor search in this version'));
+      }
+      sets.EnableRutorSearch = true;
+      TS.request('/settings', { action: 'set', sets: sets }, cb);
+    });
   },
 
   add: function (torrent, movie, cb) {
@@ -1273,6 +1305,8 @@ function Component(object) {
   var token = 0;
   var engineChecked = false;
   var report = ''; // which sources were asked and what went wrong
+  var rutorOff = false; // TorrServer could search but its RuTor search is off
+  var retryTimer = null;
 
   scroll.body().append(body);
 
@@ -1532,10 +1566,40 @@ function Component(object) {
       });
     }
 
-    if (searching) body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_searching')));
-    else if (!list.length) {
-      body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_nothing') + (report ? '. ' + report : '')));
+    if (searching) {
+      body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_searching')));
+      return;
     }
+    if (list.length) return;
+
+    body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_nothing') + (report ? '. ' + report : '')));
+    if (rutorOff) body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_rutor_offer')));
+
+    var actions = row('');
+    if (rutorOff) {
+      actions.append(
+        tile('rutor', 'yopt-play', Lang.t('yopt_rutor_enable'), '≈ 500 MB RAM', '', function () {
+          TS.enableRutor(function (err) {
+            if (destroyed) return;
+            if (err) return Lampa.Noty.show(Lang.t('yopt_error') + ': ' + err.message);
+            rutorOff = false;
+            searching = true;
+            report = '';
+            Lampa.Noty.show(Lang.t('yopt_rutor_enabled'));
+            draw();
+            retryTimer = setTimeout(search, 30000);
+          });
+        })
+      );
+    }
+    actions.append(
+      tile('retry', '', Lang.t('yopt_retry'), '', '', function () {
+        searching = true;
+        report = '';
+        draw();
+        search();
+      })
+    );
   }
 
   function drawFiles() {
@@ -1662,6 +1726,9 @@ function Component(object) {
         if (destroyed) return;
         searching = false;
         report = Component.report(results, parsers);
+        rutorOff = results.some(function (r) {
+          return r.error && r.error.code === 'ts_search_off';
+        });
         if (stage === 'list') draw();
         show();
       }
@@ -1724,6 +1791,7 @@ function Component(object) {
   this.destroy = function () {
     destroyed = true;
     token++;
+    if (retryTimer) clearTimeout(retryTimer);
     Sources.abort();
     TS.abort();
     scroll.destroy();
@@ -1797,7 +1865,7 @@ Component.playlist = function (movie, hash, episodes) {
 };
 
 // ---- main.js ----
-var VERSION = '0.4.0';
+var VERSION = '0.4.1';
 
 var ICON =
   '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24">' +

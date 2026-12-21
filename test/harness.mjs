@@ -21,7 +21,9 @@ export function load({ storage = {}, routes = () => ({ status: 404 }), appready 
       calls.requests.push({ url, params, body });
       const r = routes(url, params, body);
       const res = r && typeof r === 'object' && 'status' in r ? r : { status: 200, body: r };
-      queueMicrotask(() => (res.status === 200 ? ok(res.body) : err({ status: res.status })));
+      // A 200 without a body fails JSON parsing in jQuery and reaches the error callback.
+      const empty = res.status === 200 && res.body === undefined && r && typeof r === 'object' && 'status' in r;
+      queueMicrotask(() => (res.status === 200 && !empty ? ok(res.body) : err({ status: res.status })));
     }
     clear() {}
   }

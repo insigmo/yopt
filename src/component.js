@@ -56,6 +56,8 @@ function Component(object) {
   var token = 0;
   var engineChecked = false;
   var report = ''; // which sources were asked and what went wrong
+  var rutorOff = false; // TorrServer could search but its RuTor search is off
+  var retryTimer = null;
 
   scroll.body().append(body);
 
@@ -315,10 +317,40 @@ function Component(object) {
       });
     }
 
-    if (searching) body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_searching')));
-    else if (!list.length) {
-      body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_nothing') + (report ? '. ' + report : '')));
+    if (searching) {
+      body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_searching')));
+      return;
     }
+    if (list.length) return;
+
+    body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_nothing') + (report ? '. ' + report : '')));
+    if (rutorOff) body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_rutor_offer')));
+
+    var actions = row('');
+    if (rutorOff) {
+      actions.append(
+        tile('rutor', 'yopt-play', Lang.t('yopt_rutor_enable'), '≈ 500 MB RAM', '', function () {
+          TS.enableRutor(function (err) {
+            if (destroyed) return;
+            if (err) return Lampa.Noty.show(Lang.t('yopt_error') + ': ' + err.message);
+            rutorOff = false;
+            searching = true;
+            report = '';
+            Lampa.Noty.show(Lang.t('yopt_rutor_enabled'));
+            draw();
+            retryTimer = setTimeout(search, 30000);
+          });
+        })
+      );
+    }
+    actions.append(
+      tile('retry', '', Lang.t('yopt_retry'), '', '', function () {
+        searching = true;
+        report = '';
+        draw();
+        search();
+      })
+    );
   }
 
   function drawFiles() {
@@ -445,6 +477,9 @@ function Component(object) {
         if (destroyed) return;
         searching = false;
         report = Component.report(results, parsers);
+        rutorOff = results.some(function (r) {
+          return r.error && r.error.code === 'ts_search_off';
+        });
         if (stage === 'list') draw();
         show();
       }
@@ -507,6 +542,7 @@ function Component(object) {
   this.destroy = function () {
     destroyed = true;
     token++;
+    if (retryTimer) clearTimeout(retryTimer);
     Sources.abort();
     TS.abort();
     scroll.destroy();

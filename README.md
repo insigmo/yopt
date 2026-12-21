@@ -37,6 +37,9 @@ What it needs:
   Tizen, webOS and the browser cannot run a torrent engine themselves, so there a TorrServer
   address is needed.
 - **At least one torrent source**:
+  - TorrServer's own RuTor search. It is off by default; when it is off the plugin offers a
+    button that turns it on. TorrServer then keeps the RuTor base in memory, about 500 MB of RAM
+    on the device it runs on;
   - the parser already set up in Lampa (Settings → Parser: Jackett, Prowlarr…), on by default;
   - and/or your own Jackett or Prowlarr in Settings → YOPT.
 

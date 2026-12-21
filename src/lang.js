@@ -41,10 +41,22 @@ var STRINGS = {
     en: 'Playback needs a torrent engine: the TorrServe or Ace Stream app on this Android, or TorrServer in Lampa settings → TorrServer'
   },
   yopt_ts_search_off: {
-    ru: 'В TorrServer выключен поиск. Откройте TorrServer → Настройки и включите «Поиск по RuTor»',
-    uk: 'У TorrServer вимкнено пошук. Відкрийте TorrServer → Налаштування й увімкніть «Пошук по RuTor»',
-    en: 'Search is off in TorrServer. Open TorrServer → Settings and enable RuTor search'
+    ru: 'в TorrServer выключен поиск RuTor',
+    uk: 'у TorrServer вимкнено пошук RuTor',
+    en: 'RuTor search is off in TorrServer'
   },
+  yopt_rutor_offer: {
+    ru: 'Можно искать прямо через TorrServer: включите в нём поиск RuTor кнопкой ниже. TorrServer скачает базу раздач, она займёт около 500 МБ оперативной памяти на устройстве, где он стоит. Если памяти жалко, укажите Jackett: Настройки Lampa → Парсер.',
+    uk: 'Можна шукати просто через TorrServer: увімкніть у ньому пошук RuTor кнопкою нижче. TorrServer завантажить базу роздач, вона займе близько 500 МБ оперативної пам’яті на пристрої, де він стоїть. Якщо пам’яті шкода, вкажіть Jackett: Налаштування Lampa → Парсер.',
+    en: 'You can search right through TorrServer: turn on its RuTor search with the button below. TorrServer then downloads the release base, which takes about 500 MB of RAM on the device it runs on. To save memory, set Jackett instead: Lampa settings → Parser.'
+  },
+  yopt_rutor_enable: { ru: 'Включить поиск RuTor', uk: 'Увімкнути пошук RuTor', en: 'Turn on RuTor search' },
+  yopt_rutor_enabled: {
+    ru: 'Поиск RuTor включён. TorrServer загружает базу, ищу снова через 30 секунд…',
+    uk: 'Пошук RuTor увімкнено. TorrServer завантажує базу, шукаю знову через 30 секунд…',
+    en: 'RuTor search is on. TorrServer is loading the base; searching again in 30 seconds…'
+  },
+  yopt_retry: { ru: 'Искать снова', uk: 'Шукати знову', en: 'Search again' },
   yopt_ts_search: {
     ru: 'Искать через TorrServer (RuTor)',
     uk: 'Шукати через TorrServer (RuTor)',

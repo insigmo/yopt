@@ -209,7 +209,11 @@ function TorrServerSearch() {
       // Old TorrServer builds have no such fields: just try the search.
       var rutor = !sets || sets.EnableRutorSearch !== false;
       var torznab = !!(sets && sets.EnableTorznabSearch);
-      if (!rutor && !torznab) return cb(new Error(Lang.t('yopt_ts_search_off')));
+      if (!rutor && !torznab) {
+        var off = new Error(Lang.t('yopt_ts_search_off'));
+        off.code = 'ts_search_off';
+        return cb(off);
+      }
       var paths = [];
       if (rutor) paths.push('/search/');
       if (torznab) paths.push('/torznab/search/');

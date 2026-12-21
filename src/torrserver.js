@@ -79,11 +79,27 @@ var TS = {
         cb(null, json || {});
       },
       function (xhr) {
+        // "set" answers 200 with an empty body, which a JSON request reports as an error.
+        if (xhr && xhr.status === 200) return cb(null, {});
         cb(new Error('TorrServer: HTTP ' + ((xhr && xhr.status) || 0)));
       },
       JSON.stringify(body),
       { dataType: 'json', headers: headers }
     );
+  },
+
+  // Turns on TorrServer's RuTor search. "set" replaces every setting, so the
+  // current ones are read first and sent back with this one field changed.
+  // TorrServer then downloads the RuTor base (about 500 MB of RAM).
+  enableRutor: function (cb) {
+    TS.settings(function (err, sets) {
+      if (err) return cb(err);
+      if (!sets || typeof sets !== 'object' || !('EnableRutorSearch' in sets)) {
+        return cb(new Error('TorrServer: no RuTor search in this version'));
+      }
+      sets.EnableRutorSearch = true;
+      TS.request('/settings', { action: 'set', sets: sets }, cb);
+    });
   },
 
   add: function (torrent, movie, cb) {

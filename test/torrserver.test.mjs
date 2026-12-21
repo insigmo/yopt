@@ -57,3 +57,25 @@ test('stream: file name encoded, credentials in URL when auth is on', () => {
   }).Y.TS;
   assert.equal(authTs.stream('h', { id: 1, name: 'a.mkv' }), 'http://u%40x:p@ts/stream/a.mkv?link=h&index=1&play');
 });
+
+test('enableRutor: sends every current setting back with RuTor search on; empty 200 is success', async () => {
+  const sets = { CacheSize: 123, EnableDLNA: true, EnableRutorSearch: false, TorznabUrls: [{ Host: 'h' }] };
+  const { Y, calls } = load({
+    storage: { torrserver_url: 'ts' },
+    routes: (url, params, body) => {
+      if (url === 'http://ts/settings' && body.action === 'get') return sets;
+      if (url === 'http://ts/settings' && body.action === 'set') return { status: 200 };
+    }
+  });
+  const { err } = await call((cb) => Y.TS.enableRutor(cb));
+  assert.equal(err, null);
+  const set = calls.requests.find((r) => r.body && r.body.action === 'set');
+  assert.deepEqual(set.body.sets, { ...sets, EnableRutorSearch: true });
+});
+
+test('enableRutor: old TorrServer without the setting is refused, nothing written', async () => {
+  const { Y, calls } = load({ storage: { torrserver_url: 'ts' }, routes: () => ({ CacheSize: 1 }) });
+  const { err } = await call((cb) => Y.TS.enableRutor(cb));
+  assert.match(err.message, /no RuTor search/);
+  assert.equal(calls.requests.filter((r) => r.body && r.body.action === 'set').length, 0);
+});

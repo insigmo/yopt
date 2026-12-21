@@ -197,3 +197,26 @@ test('Android without TorrServer: the release goes to the torrent app', async ()
   assert.deepEqual(t.ui.noty, ['yopt_external']);
   assert.equal(t.env.store.yopt_choice.tv_7.link, 'magnet:?xt=urn:btih:' + 'b'.repeat(40));
 });
+
+test('TorrServer with RuTor search off: offer, button turns it on, no other source needed', async () => {
+  const t = setup({ yopt_jackett_url: '', yopt_ts_search: true });
+  const sets = { CacheSize: 1, EnableRutorSearch: false };
+  const writes = [];
+  t.env.window.YOPT.TS.request = (path, body, cb) => {
+    if (body.action === 'get') return cb(null, { ...sets });
+    writes.push(body);
+    cb(null, {});
+  };
+  t.open(show);
+  await tick(40);
+  assert.match(t.$('.yopt-msg').text(), /yopt_nothing\. yopt_searched: TorrServer: yopt_ts_search_off/);
+  assert.match(t.$('.yopt-msg').text(), /yopt_rutor_offer/);
+  assert.ok(t.key('retry').length);
+  t.key('rutor').trigger('hover:enter');
+  await tick();
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].sets.EnableRutorSearch, true);
+  assert.deepEqual(t.ui.noty, ['yopt_rutor_enabled']);
+  assert.match(t.$('.yopt-msg').text(), /yopt_searching/);
+  assert.equal(t.key('rutor').length, 0);
+});
