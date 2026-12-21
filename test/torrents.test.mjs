@@ -190,3 +190,22 @@ test('size strings to bytes', () => {
   assert.equal(Y.Torrents.bytes(42), 42);
   assert.equal(Y.Torrents.bytes(''), 0);
 });
+
+test('YOPT server: Jackett protocol at its own address and key, listed first', async () => {
+  const { Y, calls } = load({
+    appready: true,
+    storage: { yopt_server_url: '192.168.1.10:9118', yopt_server_key: 'k', yopt_ts_search: false },
+    routes: (url) =>
+      url.startsWith('http://192.168.1.10:9118/')
+        ? { Results: [{ Title: 'Зимородок / Yali Capkini [S01] (2022)', MagnetUri: MAGNET, Seeders: 4, Tracker: 'RuTor' }] }
+        : undefined
+  });
+  const src = Y.Sources.active();
+  assert.equal(src[0].id, 'yopt_server');
+  const { err, value } = await call((cb) => src[0].search({ id: 2, name: 'Зимородок', original_name: 'Yalı Çapkını', first_air_date: '2022-09-16' }, cb));
+  assert.equal(err, null);
+  assert.equal(value.length, 1);
+  assert.equal(value[0].seeders, 4);
+  const urls = calls.requests.map((r) => r.url);
+  assert.ok(urls[0].startsWith('http://192.168.1.10:9118/api/v2.0/indexers/all/results?apikey=k&Query='), urls[0]);
+});

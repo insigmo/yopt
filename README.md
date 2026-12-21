@@ -77,6 +77,38 @@ Every request comes from the device, so each service must accept it:
 - **Browser, Tizen, webOS**: Jackett/Prowlarr/TorrServer must send CORS headers, and an
   `https` Lampa cannot call an `http` address (mixed content).
 
+## Search server (optional)
+
+`server/` holds a small Go server that finds releases for the plugin. It
+only searches: video never passes through it, the TV still plays through
+its own TorrServer.
+
+- It keeps the public RuTor base (about 365,000 releases) in memory and
+  refreshes it every 3 hours, so the TV box does not have to hold it.
+  It takes about 250 MB of RAM, and a search answers in under a millisecond.
+- It can also ask Jackett servers and merges their answers, removing
+  duplicates by infohash. The RuTor base lacks many series (for example
+  recent Turkish ones), which are often only on trackers that need an
+  account; add those trackers to Jackett.
+- It answers in Jackett's format, so Lampa's own parser can use it too.
+
+Run it on any always-on machine (PC, NAS, VPS) with Docker:
+
+```sh
+cd server
+docker compose up -d --build
+```
+
+`compose.yml` starts Jackett next to it. Add trackers in Jackett at
+`http://<host>:9117`, put Jackett's API key into `YOPT_JACKETT`, and run
+`docker compose up -d` again. Without Docker: `go build` in `server/`
+and run the binary. Settings are read from the environment variables listed
+at the top of `server/main.go`.
+
+In Lampa, open Settings → YOPT and set **YOPT server: URL** to
+`http://<host>:9118`. If you set `YOPT_KEY`, enter the same key there.
+Set a key when the server can be reached from the internet.
+
 ## Develop
 
 ```

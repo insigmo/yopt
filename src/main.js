@@ -1,4 +1,4 @@
-var VERSION = '0.4.1';
+var VERSION = '0.5.0';
 
 var ICON =
   '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24">' +
@@ -35,6 +35,7 @@ function start() {
 
   Lang.init();
   Settings.init();
+  Sources.register(new YoptServer());
   Sources.register(new TorrServerSearch());
   Sources.register(new LampaParser());
   Sources.register(new Jackett());

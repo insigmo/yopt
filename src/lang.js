@@ -75,6 +75,13 @@ var STRINGS = {
     uk: 'Той, що налаштований у Налаштування → Парсер',
     en: 'The one set in Settings → Parser'
   },
+  yopt_server_url: { ru: 'YOPT-сервер: адрес', uk: 'YOPT-сервер: адреса', en: 'YOPT server: URL' },
+  yopt_server_url_descr: {
+    ru: 'Свой сервер поиска (папка server в репозитории). Держит базу RuTor вместо приставки и опрашивает ваш Jackett. Видео через него не идёт.',
+    uk: 'Власний сервер пошуку (тека server у репозиторії). Тримає базу RuTor замість приставки й опитує ваш Jackett. Відео через нього не йде.',
+    en: 'Your own search server (server folder in the repo). Holds the RuTor base instead of the TV box and asks your Jackett. Video does not pass through it.'
+  },
+  yopt_server_key: { ru: 'YOPT-сервер: ключ', uk: 'YOPT-сервер: ключ', en: 'YOPT server: key' },
   yopt_jackett_url: { ru: 'Jackett: адрес', uk: 'Jackett: адреса', en: 'Jackett: URL' },
   yopt_jackett_key: { ru: 'Jackett: API-ключ', uk: 'Jackett: API-ключ', en: 'Jackett: API key' },
   yopt_prowlarr_url: { ru: 'Prowlarr: адрес', uk: 'Prowlarr: адреса', en: 'Prowlarr: URL' },

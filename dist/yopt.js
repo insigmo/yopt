@@ -80,6 +80,13 @@ var STRINGS = {
     uk: 'Той, що налаштований у Налаштування → Парсер',
     en: 'The one set in Settings → Parser'
   },
+  yopt_server_url: { ru: 'YOPT-сервер: адрес', uk: 'YOPT-сервер: адреса', en: 'YOPT server: URL' },
+  yopt_server_url_descr: {
+    ru: 'Свой сервер поиска (папка server в репозитории). Держит базу RuTor вместо приставки и опрашивает ваш Jackett. Видео через него не идёт.',
+    uk: 'Власний сервер пошуку (тека server у репозиторії). Тримає базу RuTor замість приставки й опитує ваш Jackett. Відео через нього не йде.',
+    en: 'Your own search server (server folder in the repo). Holds the RuTor base instead of the TV box and asks your Jackett. Video does not pass through it.'
+  },
+  yopt_server_key: { ru: 'YOPT-сервер: ключ', uk: 'YOPT-сервер: ключ', en: 'YOPT server: key' },
   yopt_jackett_url: { ru: 'Jackett: адрес', uk: 'Jackett: адреса', en: 'Jackett: URL' },
   yopt_jackett_key: { ru: 'Jackett: API-ключ', uk: 'Jackett: API-ключ', en: 'Jackett: API key' },
   yopt_prowlarr_url: { ru: 'Prowlarr: адрес', uk: 'Prowlarr: адреса', en: 'Prowlarr: URL' },
@@ -327,6 +334,8 @@ var Settings = {
       param: { name: 'yopt_ts_search', type: 'trigger', default: true },
       field: { name: Lang.t('yopt_ts_search') }
     });
+    input('yopt_server_url', 'http://192.168.1.10:9118', 'yopt_server_url_descr');
+    input('yopt_server_key', '');
     input('yopt_jackett_url', 'http://192.168.1.10:9117');
     input('yopt_jackett_key', '');
     input('yopt_prowlarr_url', 'http://192.168.1.10:9696');
@@ -916,18 +925,20 @@ function LampaParser() {
   };
 }
 
-function Jackett() {
+// Any server that answers Jackett's search API: Jackett itself and the YOPT
+// search server (server/ in this repo).
+function JackettApi(self, id, name, urlKey, keyKey) {
   var net = new Lampa.Reguest();
-  this.id = 'jackett';
-  this.name = 'Jackett';
+  self.id = id;
+  self.name = name;
   function url() {
-    return cleanUrl(Lampa.Storage.get('yopt_jackett_url', ''));
+    return cleanUrl(Lampa.Storage.get(urlKey, ''));
   }
-  this.enabled = function () {
+  self.enabled = function () {
     return !!url();
   };
-  this.search = function (movie, cb) {
-    var key = String(Lampa.Storage.get('yopt_jackett_key', '') || '');
+  self.search = function (movie, cb) {
+    var key = String(Lampa.Storage.get(keyKey, '') || '');
     searchTitles(
       movie,
       function (query, done) {
@@ -936,11 +947,11 @@ function Jackett() {
           url() + '/api/v2.0/indexers/all/results' + Util.qs({ apikey: key, Query: query }),
           null,
           function (err, json) {
-            if (err) return done(new Error('Jackett: ' + err.message));
+            if (err) return done(new Error(name + ': ' + err.message));
             done(
               null,
               ((json && json.Results) || []).map(function (r) {
-                return Torrents.normalize(r, 'Jackett');
+                return Torrents.normalize(r, name);
               })
             );
           }
@@ -949,9 +960,17 @@ function Jackett() {
       cb
     );
   };
-  this.abort = function () {
+  self.abort = function () {
     net.clear();
   };
+}
+
+function YoptServer() {
+  JackettApi(this, 'yopt_server', 'YOPT', 'yopt_server_url', 'yopt_server_key');
+}
+
+function Jackett() {
+  JackettApi(this, 'jackett', 'Jackett', 'yopt_jackett_url', 'yopt_jackett_key');
 }
 
 function Prowlarr() {
@@ -1865,7 +1884,7 @@ Component.playlist = function (movie, hash, episodes) {
 };
 
 // ---- main.js ----
-var VERSION = '0.4.1';
+var VERSION = '0.5.0';
 
 var ICON =
   '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24">' +
@@ -1902,6 +1921,7 @@ function start() {
 
   Lang.init();
   Settings.init();
+  Sources.register(new YoptServer());
   Sources.register(new TorrServerSearch());
   Sources.register(new LampaParser());
   Sources.register(new Jackett());

@@ -27,6 +27,8 @@ var Settings = {
       param: { name: 'yopt_ts_search', type: 'trigger', default: true },
       field: { name: Lang.t('yopt_ts_search') }
     });
+    input('yopt_server_url', 'http://192.168.1.10:9118', 'yopt_server_url_descr');
+    input('yopt_server_key', '');
     input('yopt_jackett_url', 'http://192.168.1.10:9117');
     input('yopt_jackett_key', '');
     input('yopt_prowlarr_url', 'http://192.168.1.10:9696');

@@ -120,18 +120,20 @@ function LampaParser() {
   };
 }
 
-function Jackett() {
+// Any server that answers Jackett's search API: Jackett itself and the YOPT
+// search server (server/ in this repo).
+function JackettApi(self, id, name, urlKey, keyKey) {
   var net = new Lampa.Reguest();
-  this.id = 'jackett';
-  this.name = 'Jackett';
+  self.id = id;
+  self.name = name;
   function url() {
-    return cleanUrl(Lampa.Storage.get('yopt_jackett_url', ''));
+    return cleanUrl(Lampa.Storage.get(urlKey, ''));
   }
-  this.enabled = function () {
+  self.enabled = function () {
     return !!url();
   };
-  this.search = function (movie, cb) {
-    var key = String(Lampa.Storage.get('yopt_jackett_key', '') || '');
+  self.search = function (movie, cb) {
+    var key = String(Lampa.Storage.get(keyKey, '') || '');
     searchTitles(
       movie,
       function (query, done) {
@@ -140,11 +142,11 @@ function Jackett() {
           url() + '/api/v2.0/indexers/all/results' + Util.qs({ apikey: key, Query: query }),
           null,
           function (err, json) {
-            if (err) return done(new Error('Jackett: ' + err.message));
+            if (err) return done(new Error(name + ': ' + err.message));
             done(
               null,
               ((json && json.Results) || []).map(function (r) {
-                return Torrents.normalize(r, 'Jackett');
+                return Torrents.normalize(r, name);
               })
             );
           }
@@ -153,9 +155,17 @@ function Jackett() {
       cb
     );
   };
-  this.abort = function () {
+  self.abort = function () {
     net.clear();
   };
+}
+
+function YoptServer() {
+  JackettApi(this, 'yopt_server', 'YOPT', 'yopt_server_url', 'yopt_server_key');
+}
+
+function Jackett() {
+  JackettApi(this, 'jackett', 'Jackett', 'yopt_jackett_url', 'yopt_jackett_key');
 }
 
 function Prowlarr() {
