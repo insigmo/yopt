@@ -41,8 +41,8 @@ What it needs:
   - and/or your own Jackett or Prowlarr in Settings → YOPT.
 
 Both addresses are small loaders. The short one lives in the [insigmo.github.io](https://github.com/insigmo/insigmo.github.io)
-repository, the other is `y.js` here. Each pulls the plugin from GitHub Pages or jsDelivr and
-falls back to the other one. This repository publishes `dist/` to
+repository, the other is `y.js` here. Each pulls the plugin from GitHub Pages first and falls
+back to jsDelivr, whose copy can lag behind by a few hours. This repository publishes `dist/` to
 GitHub Pages on every push that changes it and clears the jsDelivr cache
 (`.github/workflows/pages.yml`), so updates reach users within a minute or two.
 

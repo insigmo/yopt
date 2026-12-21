@@ -37,7 +37,7 @@ jobs:
       - name: Purge jsDelivr cache
         run: |
           want=$(sha256sum dist/yopt.js | cut -d' ' -f1)
-          for attempt in 1 2 3 4 5 6 7 8; do
+          for attempt in 1 2 3; do
             for f in dist/yopt.js y.js; do
               curl -fsS "https://purge.jsdelivr.net/gh/insigmo/yopt/$f" -o /dev/null || echo "purge failed: $f"
             done
