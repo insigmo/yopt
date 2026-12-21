@@ -1,22 +1,13 @@
 # docker compose up -d --build
 #
-# YOPT search server, plus Jackett for trackers that the RuTor base lacks.
-# After the first start: open http://<host>:9117, add trackers in Jackett,
-# copy its API key into YOPT_JACKETT below, then run `docker compose up -d` again.
+# YOPT resolver. Put your catalog at ./catalog.json (see catalog.example.json);
+# it is read again whenever the file changes.
 services:
   yopt:
     build: .
     restart: unless-stopped
     ports: ["9118:9118"]
-    volumes: ["yopt-data:/data"]
+    volumes: ["./catalog.json:/data/catalog.json:ro"]
     environment:
       YOPT_KEY: "" # set a key to keep strangers out; enter the same key in Lampa
-      YOPT_JACKETT: "http://jackett:9117|PUT-JACKETT-API-KEY-HERE"
-  jackett:
-    image: lscr.io/linuxserver/jackett:latest
-    restart: unless-stopped
-    ports: ["9117:9117"]
-    volumes: ["jackett-config:/config"]
-volumes:
-  yopt-data:
-  jackett-config:
+      YOPT_TTL: "3h"

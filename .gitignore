@@ -35,3 +35,4 @@ go.work.sum
 
 # Node
 node_modules/
+server/catalog.json

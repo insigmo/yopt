@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const bundle = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'yopt.js'), 'utf8');
 
 // routes: (url, params, body) => {status, body} | body
-export function load({ storage = {}, routes = () => ({ status: 404 }), appready = false, parser = null, lampa = {}, globals = {} } = {}) {
+export function load({ storage = {}, routes = () => ({ status: 404 }), appready = false, parser = null, lampa = {}, globals = {}, before = null } = {}) {
   const calls = { requests: [], components: {}, manifests: [], follows: {}, settings: [] };
   const store = { ...storage };
 
@@ -53,6 +53,7 @@ export function load({ storage = {}, routes = () => ({ status: 404 }), appready 
   });
 
   const window = { Lampa, appready };
+  if (before) before(window);
   const ctx = vm.createContext({ window, Lampa, setTimeout, clearTimeout, btoa, JSON, Date, Math, ...globals });
   vm.runInContext(bundle, ctx);
   return { Y: window.YOPT, Lampa, window, calls, store };

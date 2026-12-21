@@ -1,0 +1,20 @@
+[
+  {
+    "tmdb": "603",
+    "type": "movie",
+    "entries": [
+      { "voice": "Дубляж", "qualities": { "1080p": "http://nas.local/movies/matrix.1080p.mkv", "4K": "http://nas.local/movies/matrix.2160p.mkv" } },
+      { "voice": "", "url": "http://nas.local/movies/matrix.orig.mkv", "subtitles": [{ "label": "Русские", "url": "http://nas.local/movies/matrix.ru.vtt" }] }
+    ]
+  },
+  {
+    "type": "tv",
+    "title": "Sen Çal Kapımı",
+    "titles": ["Постучись в мою дверь"],
+    "year": 2020,
+    "entries": [
+      { "voice": "Оригинал", "season": 1, "episode": 1, "name": "1. Bölüm", "url": "http://nas.local/tv/sck/s01e01.mkv" },
+      { "voice": "Оригинал", "season": 1, "episode": 2, "url": "http://nas.local/tv/sck/s01e02.mkv" }
+    ]
+  }
+]

@@ -1,4 +1,4 @@
-var VERSION = '0.5.0';
+var VERSION = '1.0.0';
 
 var ICON =
   '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24">' +
@@ -24,7 +24,7 @@ function addButton(e) {
     });
   });
 
-  var anchor = render.find('.view--torrent');
+  var anchor = render.find('.view--torrent, .view--online');
   if (anchor.length) anchor.first().before(btn);
   else render.find('.full-start-new__buttons, .full-start__buttons').first().prepend(btn);
 }
@@ -35,17 +35,16 @@ function start() {
 
   Lang.init();
   Settings.init();
-  Sources.register(new YoptServer());
-  Sources.register(new TorrServerSearch());
-  Sources.register(new LampaParser());
-  Sources.register(new Jackett());
-  Sources.register(new Prowlarr());
+  Providers.register(Jellyfin);
+  Providers.register(Resolver);
+  Providers.drain();
+  Providers.loadScripts();
   Lampa.Component.add('yopt', Component);
   Lampa.Manifest.plugins = {
     type: 'video',
     version: VERSION,
     name: 'YOPT',
-    description: 'Torrents as tiles: voice, quality, season, episode. Plays through TorrServer',
+    description: 'Voice, season and episode as tiles, from sources you plug in',
     component: 'yopt'
   };
   Lampa.Listener.follow('full', function (e) {
@@ -56,13 +55,14 @@ function start() {
 window.YOPT = {
   version: VERSION,
   start: start,
-  Sources: Sources,
+  // For source scripts: YOPT.register(provider). Contract: src/providers.js.
+  register: function (p) {
+    return Providers.register(p);
+  },
+  Providers: Providers,
+  Entries: Entries,
   Util: Util,
   Prefs: Prefs,
-  Release: Release,
-  Files: Files,
-  Torrents: Torrents,
-  TS: TS,
   Component: Component
 };
 

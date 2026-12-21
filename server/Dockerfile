@@ -9,7 +9,7 @@ RUN apk add --no-cache ca-certificates && adduser -D -u 10001 yopt \
  && mkdir /data && chown yopt /data
 COPY --from=build /yopt-server /usr/local/bin/yopt-server
 USER yopt
-ENV YOPT_DATA=/data YOPT_ADDR=:9118
+ENV YOPT_CATALOG=/data/catalog.json YOPT_ADDR=:9118
 VOLUME /data
 EXPOSE 9118
 ENTRYPOINT ["yopt-server"]

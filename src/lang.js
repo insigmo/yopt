@@ -1,96 +1,55 @@
 // Interface strings. Lampa picks the language from its own settings.
 var STRINGS = {
-  yopt_watch: { ru: 'Торренты · YOPT', uk: 'Торренти · YOPT', en: 'Torrents · YOPT' },
-  yopt_title: { ru: 'Торренты', uk: 'Торренти', en: 'Torrents' },
+  yopt_watch: { ru: 'Смотреть · YOPT', uk: 'Дивитися · YOPT', en: 'Watch · YOPT' },
+  yopt_title: { ru: 'Смотреть', uk: 'Дивитися', en: 'Watch' },
   yopt_continue: { ru: 'Продолжить', uk: 'Продовжити', en: 'Continue' },
   yopt_voice: { ru: 'Озвучка', uk: 'Озвучення', en: 'Voice' },
-  yopt_quality: { ru: 'Качество', uk: 'Якість', en: 'Quality' },
+  yopt_original: { ru: 'Оригинал', uk: 'Оригінал', en: 'Original' },
   yopt_season: { ru: 'Сезон', uk: 'Сезон', en: 'Season' },
-  yopt_all: { ru: 'Все', uk: 'Усі', en: 'All' },
-  yopt_releases: { ru: 'Раздачи', uk: 'Роздачі', en: 'Releases' },
-  yopt_release: { ru: 'Раздача', uk: 'Роздача', en: 'Release' },
-  yopt_back: { ru: '← к раздачам', uk: '← до роздач', en: '← back to releases' },
   yopt_episodes: { ru: 'Серии', uk: 'Серії', en: 'Episodes' },
-  yopt_files: { ru: 'Файлы', uk: 'Файли', en: 'Files' },
-  yopt_searching: { ru: 'Ищу раздачи…', uk: 'Шукаю роздачі…', en: 'Searching…' },
-  yopt_connecting: {
-    ru: 'Подключаюсь к раздаче…',
-    uk: 'Підключаюся до роздачі…',
-    en: 'Connecting to the torrent…'
-  },
+  yopt_eps: { ru: 'сер.', uk: 'сер.', en: 'ep.' },
+  yopt_searching: { ru: 'Ищу в источниках…', uk: 'Шукаю в джерелах…', en: 'Searching the sources…' },
   yopt_nothing: { ru: 'Ничего не найдено', uk: 'Нічого не знайдено', en: 'Nothing found' },
-  yopt_no_video: { ru: 'В раздаче нет видео', uk: 'У роздачі немає відео', en: 'No video in this torrent' },
-  yopt_no_parsers: {
-    ru: 'Нет источника раздач. Подключите TorrServer, включите парсер в настройках Lampa или укажите Jackett/Prowlarr в Настройки → YOPT',
-    uk: 'Немає джерела роздач. Підключіть TorrServer, увімкніть парсер у налаштуваннях Lampa або вкажіть Jackett/Prowlarr у Налаштування → YOPT',
-    en: 'No torrent source. Connect TorrServer, enable the parser in Lampa settings or set Jackett/Prowlarr in Settings → YOPT'
-  },
-  yopt_no_ts: {
-    ru: 'Не указан TorrServer. Настройки Lampa → TorrServer',
-    uk: 'Не вказано TorrServer. Налаштування Lampa → TorrServer',
-    en: 'TorrServer is not set. Lampa settings → TorrServer'
-  },
-  yopt_external: {
-    ru: 'Открываю в торрент-приложении…',
-    uk: 'Відкриваю в торрент-застосунку…',
-    en: 'Opening in the torrent app…'
-  },
-  yopt_no_engine: {
-    ru: 'Чтобы смотреть, нужен торрент-движок: приложение TorrServe или Ace Stream на этом Android, либо TorrServer в Настройки Lampa → TorrServer',
-    uk: 'Щоб дивитися, потрібен торрент-рушій: застосунок TorrServe або Ace Stream на цьому Android, або TorrServer у Налаштування Lampa → TorrServer',
-    en: 'Playback needs a torrent engine: the TorrServe or Ace Stream app on this Android, or TorrServer in Lampa settings → TorrServer'
-  },
-  yopt_ts_search_off: {
-    ru: 'в TorrServer выключен поиск RuTor',
-    uk: 'у TorrServer вимкнено пошук RuTor',
-    en: 'RuTor search is off in TorrServer'
-  },
-  yopt_rutor_offer: {
-    ru: 'Можно искать прямо через TorrServer: включите в нём поиск RuTor кнопкой ниже. TorrServer скачает базу раздач, она займёт около 500 МБ оперативной памяти на устройстве, где он стоит. Если памяти жалко, укажите Jackett: Настройки Lampa → Парсер.',
-    uk: 'Можна шукати просто через TorrServer: увімкніть у ньому пошук RuTor кнопкою нижче. TorrServer завантажить базу роздач, вона займе близько 500 МБ оперативної пам’яті на пристрої, де він стоїть. Якщо пам’яті шкода, вкажіть Jackett: Налаштування Lampa → Парсер.',
-    en: 'You can search right through TorrServer: turn on its RuTor search with the button below. TorrServer then downloads the release base, which takes about 500 MB of RAM on the device it runs on. To save memory, set Jackett instead: Lampa settings → Parser.'
-  },
-  yopt_rutor_enable: { ru: 'Включить поиск RuTor', uk: 'Увімкнути пошук RuTor', en: 'Turn on RuTor search' },
-  yopt_rutor_enabled: {
-    ru: 'Поиск RuTor включён. TorrServer загружает базу, ищу снова через 30 секунд…',
-    uk: 'Пошук RuTor увімкнено. TorrServer завантажує базу, шукаю знову через 30 секунд…',
-    en: 'RuTor search is on. TorrServer is loading the base; searching again in 30 seconds…'
-  },
   yopt_retry: { ru: 'Искать снова', uk: 'Шукати знову', en: 'Search again' },
-  yopt_ts_search: {
-    ru: 'Искать через TorrServer (RuTor)',
-    uk: 'Шукати через TorrServer (RuTor)',
-    en: 'Search through TorrServer (RuTor)'
-  },
   yopt_searched: { ru: 'Искал', uk: 'Шукав', en: 'Searched' },
   yopt_error: { ru: 'Ошибка', uk: 'Помилка', en: 'Error' },
+  yopt_no_link: { ru: 'Источник не дал ссылку', uk: 'Джерело не дало посилання', en: 'The source gave no link' },
+  yopt_no_sources: {
+    ru: 'Нет включённых источников. Настройки → YOPT: укажите Jellyfin/Emby, свой резолвер или скрипт источника.',
+    uk: 'Немає увімкнених джерел. Налаштування → YOPT: вкажіть Jellyfin/Emby, свій резолвер або скрипт джерела.',
+    en: 'No source is on. Settings → YOPT: set Jellyfin/Emby, your resolver or a source script.'
+  },
   yopt_timeout: { ru: 'Таймаут запросов', uk: 'Таймаут запитів', en: 'Request timeout' },
-  yopt_lampa_parser: {
-    ru: 'Искать парсером Lampa',
-    uk: 'Шукати парсером Lampa',
-    en: 'Search with the Lampa parser'
+  yopt_scripts: { ru: 'Скрипты источников', uk: 'Скрипти джерел', en: 'Source scripts' },
+  yopt_scripts_descr: {
+    ru: 'Адреса .js-файлов с источниками, через запятую. Подключаются после перезапуска Lampa.',
+    uk: 'Адреси .js-файлів із джерелами, через кому. Підключаються після перезапуску Lampa.',
+    en: 'Addresses of .js source files, comma-separated. Loaded after Lampa restarts.'
   },
-  yopt_lampa_parser_descr: {
-    ru: 'Тот, что настроен в Настройки → Парсер',
-    uk: 'Той, що налаштований у Налаштування → Парсер',
-    en: 'The one set in Settings → Parser'
+  yopt_source_on: { ru: 'Включён', uk: 'Увімкнено', en: 'On' },
+  yopt_jf_descr: {
+    ru: 'Ваша медиатека. Звуковые дорожки файла становятся озвучками.',
+    uk: 'Ваша медіатека. Звукові доріжки файлу стають озвученнями.',
+    en: 'Your media library. Audio tracks of a file become voices.'
   },
-  yopt_server_url: { ru: 'YOPT-сервер: адрес', uk: 'YOPT-сервер: адреса', en: 'YOPT server: URL' },
-  yopt_server_url_descr: {
-    ru: 'Свой сервер поиска (папка server в репозитории). Держит базу RuTor вместо приставки и опрашивает ваш Jackett. Видео через него не идёт.',
-    uk: 'Власний сервер пошуку (тека server у репозиторії). Тримає базу RuTor замість приставки й опитує ваш Jackett. Відео через нього не йде.',
-    en: 'Your own search server (server folder in the repo). Holds the RuTor base instead of the TV box and asks your Jackett. Video does not pass through it.'
+  yopt_jf_url: { ru: 'Адрес сервера', uk: 'Адреса сервера', en: 'Server URL' },
+  yopt_jf_key: { ru: 'API-ключ', uk: 'API-ключ', en: 'API key' },
+  yopt_jf_key_descr: {
+    ru: 'Панель управления → API-ключи → +',
+    uk: 'Панель керування → API-ключі → +',
+    en: 'Dashboard → API Keys → +'
   },
-  yopt_server_key: { ru: 'YOPT-сервер: ключ', uk: 'YOPT-сервер: ключ', en: 'YOPT server: key' },
-  yopt_jackett_url: { ru: 'Jackett: адрес', uk: 'Jackett: адреса', en: 'Jackett: URL' },
-  yopt_jackett_key: { ru: 'Jackett: API-ключ', uk: 'Jackett: API-ключ', en: 'Jackett: API key' },
-  yopt_prowlarr_url: { ru: 'Prowlarr: адрес', uk: 'Prowlarr: адреса', en: 'Prowlarr: URL' },
-  yopt_prowlarr_key: { ru: 'Prowlarr: API-ключ', uk: 'Prowlarr: API-ключ', en: 'Prowlarr: API key' },
-  yopt_ts_url: { ru: 'TorrServer: свой адрес', uk: 'TorrServer: своя адреса', en: 'TorrServer: own URL' },
-  yopt_ts_url_descr: {
-    ru: 'Пусто — берётся из настроек Lampa',
-    uk: 'Порожньо — береться з налаштувань Lampa',
-    en: 'Empty: taken from Lampa settings'
+  yopt_res_descr: {
+    ru: 'Свой сервис, который отвечает списком озвучек и ссылок в JSON (например, server/ из репозитория).',
+    uk: 'Власний сервіс, що відповідає списком озвучень і посилань у JSON (наприклад, server/ з репозиторію).',
+    en: 'Your own service that answers with voices and links as JSON (for example server/ in the repo).'
+  },
+  yopt_res_url: { ru: 'Адрес', uk: 'Адреса', en: 'URL' },
+  yopt_res_key: { ru: 'Ключ', uk: 'Ключ', en: 'Key' },
+  yopt_res_key_descr: {
+    ru: 'Если на сервере задан YOPT_KEY',
+    uk: 'Якщо на сервері задано YOPT_KEY',
+    en: 'When the server has YOPT_KEY set'
   }
 };
 

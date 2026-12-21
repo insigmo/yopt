@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './harness.mjs';
 
-const { Y } = load({ storage: { torrserver_url: '127.0.0.1:8090' } });
+const { Y } = load();
 const C = Y.Component;
 
 test('pickEpisode: continue last, jump past a finished one, else first unwatched', () => {
@@ -16,24 +16,13 @@ test('pickEpisode: continue last, jump past a finished one, else first unwatched
 });
 
 test('report: counts per source, errors, timeouts', () => {
-  const parsers = [{ name: 'TorrServer' }, { name: 'Lampa' }, { name: 'Jackett' }];
+  const providers = [{ name: 'A' }, { name: 'B' }, { name: 'C' }];
   const text = C.report(
     [
-      { index: 0, value: [] },
-      { index: 1, error: { message: 'Lampa: HTTP 0' } }
+      { index: 0, value: [1, 2] },
+      { index: 1, error: { message: 'HTTP 0' } }
     ],
-    parsers
+    providers
   );
-  assert.equal(text, 'yopt_searched: TorrServer (0), Lampa: HTTP 0, Jackett: timeout');
-});
-
-test('playlist: TorrServer stream per episode, Lampa timeline keys', () => {
-  const list = C.playlist({ original_name: 'X', name: 'Икс' }, 'abc', [
-    { id: 1, name: 'X.S01E01.mkv', season: 1, episode: 1 },
-    { id: 2, name: 'X.S01E02.mkv', season: 1, episode: 2 }
-  ]);
-  assert.equal(list.length, 2);
-  assert.equal(list[1].title, 'S01E02 · Икс');
-  assert.equal(list[1].url, 'http://127.0.0.1:8090/stream/X.S01E02.mkv?link=abc&index=2&play');
-  assert.equal(list[1].timeline.hash, 'h(12X)');
+  assert.equal(text, 'yopt_searched: A (2), B: HTTP 0, C: timeout');
 });
