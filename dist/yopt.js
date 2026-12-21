@@ -6,35 +6,56 @@
 // Interface strings. Lampa picks the language from its own settings.
 var STRINGS = {
   yopt_watch: { ru: 'Смотреть', uk: 'Дивитися', en: 'Watch' },
-  yopt_title: { ru: 'Онлайн', uk: 'Онлайн', en: 'Online' },
-  yopt_source: { ru: 'Источник', uk: 'Джерело', en: 'Source' },
-  yopt_voice: { ru: 'Озвучка', uk: 'Озвучення', en: 'Voice' },
-  yopt_season: { ru: 'Сезон', uk: 'Сезон', en: 'Season' },
-  yopt_episodes: { ru: 'Серии', uk: 'Серії', en: 'Episodes' },
-  yopt_episode: { ru: 'Серия', uk: 'Серія', en: 'Episode' },
-  yopt_play: { ru: 'Смотреть', uk: 'Дивитися', en: 'Play' },
+  yopt_title: { ru: 'Торренты', uk: 'Торренти', en: 'Torrents' },
   yopt_continue: { ru: 'Продолжить', uk: 'Продовжити', en: 'Continue' },
-  yopt_searching: { ru: 'Ищу в источниках…', uk: 'Шукаю в джерелах…', en: 'Searching sources…' },
+  yopt_voice: { ru: 'Озвучка', uk: 'Озвучення', en: 'Voice' },
+  yopt_quality: { ru: 'Качество', uk: 'Якість', en: 'Quality' },
+  yopt_season: { ru: 'Сезон', uk: 'Сезон', en: 'Season' },
+  yopt_all: { ru: 'Все', uk: 'Усі', en: 'All' },
+  yopt_releases: { ru: 'Раздачи', uk: 'Роздачі', en: 'Releases' },
+  yopt_release: { ru: 'Раздача', uk: 'Роздача', en: 'Release' },
+  yopt_back: { ru: '← к раздачам', uk: '← до роздач', en: '← back to releases' },
+  yopt_episodes: { ru: 'Серии', uk: 'Серії', en: 'Episodes' },
+  yopt_files: { ru: 'Файлы', uk: 'Файли', en: 'Files' },
+  yopt_searching: { ru: 'Ищу раздачи…', uk: 'Шукаю роздачі…', en: 'Searching…' },
+  yopt_connecting: {
+    ru: 'Подключаюсь к раздаче…',
+    uk: 'Підключаюся до роздачі…',
+    en: 'Connecting to the torrent…'
+  },
   yopt_nothing: { ru: 'Ничего не найдено', uk: 'Нічого не знайдено', en: 'Nothing found' },
-  yopt_no_sources: {
-    ru: 'Нет включённых источников. Настройки → YOPT',
-    uk: 'Немає увімкнених джерел. Налаштування → YOPT',
-    en: 'No sources enabled. Settings → YOPT'
+  yopt_no_video: { ru: 'В раздаче нет видео', uk: 'У роздачі немає відео', en: 'No video in this torrent' },
+  yopt_no_parsers: {
+    ru: 'Нет источника раздач. Включите парсер в настройках Lampa или укажите Jackett/Prowlarr в Настройки → YOPT',
+    uk: 'Немає джерела роздач. Увімкніть парсер у налаштуваннях Lampa або вкажіть Jackett/Prowlarr у Налаштування → YOPT',
+    en: 'No torrent source. Enable the parser in Lampa settings or set Jackett/Prowlarr in Settings → YOPT'
   },
-  yopt_error: { ru: 'Ошибка источника', uk: 'Помилка джерела', en: 'Source error' },
-  yopt_loading: { ru: 'Загрузка…', uk: 'Завантаження…', en: 'Loading…' },
+  yopt_no_ts: {
+    ru: 'Не указан TorrServer. Настройки Lampa → TorrServer',
+    uk: 'Не вказано TorrServer. Налаштування Lampa → TorrServer',
+    en: 'TorrServer is not set. Lampa settings → TorrServer'
+  },
+  yopt_error: { ru: 'Ошибка', uk: 'Помилка', en: 'Error' },
   yopt_timeout: { ru: 'Таймаут запросов', uk: 'Таймаут запитів', en: 'Request timeout' },
-  yopt_jf_url: { ru: 'Jellyfin: адрес сервера', uk: 'Jellyfin: адреса сервера', en: 'Jellyfin: server URL' },
-  yopt_jf_url_descr: {
-    ru: 'Например https://jf.example.com. Нужен открытый CORS для браузера, Tizen и webOS',
-    uk: 'Наприклад https://jf.example.com. Потрібен відкритий CORS для браузера, Tizen і webOS',
-    en: 'E.g. https://jf.example.com. Browser, Tizen and webOS need CORS enabled'
+  yopt_lampa_parser: {
+    ru: 'Искать парсером Lampa',
+    uk: 'Шукати парсером Lampa',
+    en: 'Search with the Lampa parser'
   },
-  yopt_jf_token: { ru: 'Jellyfin: токен', uk: 'Jellyfin: токен', en: 'Jellyfin: token' },
-  yopt_jf_token_descr: {
-    ru: 'Токен отдельного пользователя без прав администратора',
-    uk: 'Токен окремого користувача без прав адміністратора',
-    en: 'Token of a dedicated non-admin user'
+  yopt_lampa_parser_descr: {
+    ru: 'Тот, что настроен в Настройки → Парсер',
+    uk: 'Той, що налаштований у Налаштування → Парсер',
+    en: 'The one set in Settings → Parser'
+  },
+  yopt_jackett_url: { ru: 'Jackett: адрес', uk: 'Jackett: адреса', en: 'Jackett: URL' },
+  yopt_jackett_key: { ru: 'Jackett: API-ключ', uk: 'Jackett: API-ключ', en: 'Jackett: API key' },
+  yopt_prowlarr_url: { ru: 'Prowlarr: адрес', uk: 'Prowlarr: адреса', en: 'Prowlarr: URL' },
+  yopt_prowlarr_key: { ru: 'Prowlarr: API-ключ', uk: 'Prowlarr: API-ключ', en: 'Prowlarr: API key' },
+  yopt_ts_url: { ru: 'TorrServer: свой адрес', uk: 'TorrServer: своя адреса', en: 'TorrServer: own URL' },
+  yopt_ts_url_descr: {
+    ru: 'Пусто — берётся из настроек Lampa',
+    uk: 'Порожньо — береться з налаштувань Lampa',
+    en: 'Empty: taken from Lampa settings'
   }
 };
 
@@ -201,8 +222,8 @@ var Prefs = {
 // ---- settings.js ----
 var Settings = {
   timeout: function () {
-    var v = parseInt(Lampa.Storage.get('yopt_timeout', '8000'), 10);
-    return v > 0 ? v : 8000;
+    var v = parseInt(Lampa.Storage.get('yopt_timeout', '10000'), 10);
+    return v > 0 ? v : 10000;
   },
 
   init: function () {
@@ -210,360 +231,830 @@ var Settings = {
 
     Lampa.SettingsApi.addComponent({ component: 'yopt', name: 'YOPT', icon: ICON });
 
-    Lampa.SettingsApi.addParam({
-      component: 'yopt',
-      param: { name: 'yopt_jf_url', type: 'input', values: '', placeholder: 'https://', default: '' },
-      field: { name: Lang.t('yopt_jf_url'), description: Lang.t('yopt_jf_url_descr') }
-    });
+    function input(name, placeholder, descr) {
+      Lampa.SettingsApi.addParam({
+        component: 'yopt',
+        param: { name: name, type: 'input', values: '', placeholder: placeholder, default: '' },
+        field: { name: Lang.t(name), description: descr ? Lang.t(descr) : '' }
+      });
+    }
 
     Lampa.SettingsApi.addParam({
       component: 'yopt',
-      param: { name: 'yopt_jf_token', type: 'input', values: '', placeholder: '', default: '' },
-      field: { name: Lang.t('yopt_jf_token'), description: Lang.t('yopt_jf_token_descr') }
+      param: { name: 'yopt_lampa_parser', type: 'trigger', default: true },
+      field: { name: Lang.t('yopt_lampa_parser'), description: Lang.t('yopt_lampa_parser_descr') }
     });
+    input('yopt_jackett_url', 'http://192.168.1.10:9117');
+    input('yopt_jackett_key', '');
+    input('yopt_prowlarr_url', 'http://192.168.1.10:9696');
+    input('yopt_prowlarr_key', '');
+    input('yopt_ts_url', 'http://127.0.0.1:8090', 'yopt_ts_url_descr');
 
     Lampa.SettingsApi.addParam({
       component: 'yopt',
       param: {
         name: 'yopt_timeout',
         type: 'select',
-        values: { 4000: '4 s', 8000: '8 s', 15000: '15 s' },
-        default: '8000'
+        values: { 5000: '5 s', 10000: '10 s', 20000: '20 s' },
+        default: '10000'
       },
       field: { name: Lang.t('yopt_timeout') }
     });
   }
 };
 
-// ---- sources.js ----
-// Source registry. Every adapter runs in the client and talks to its
-// service directly; the plugin has no server of its own.
-//
-// Adapter contract (all callbacks are cb(err, value)):
-//   id, name
-//   enabled()                        -> bool
-//   search(movie, cb)                -> [{id, title, year, series}]
-//   info(item, cb)                   -> {voices: [{id, title}], seasons: [{id, number, title}]}
-//   episodes(item, season, voice, cb)-> [{id, season, episode, title}]
-//   stream(item, ref, voice, cb)     -> {url, quality: {label: url}, subtitles: [{label, url}]}
-//                                       ref = episode, or null for a movie
-//   abort()                          optional: drop requests in flight
-var Sources = {
-  list: [],
+// ---- release.js ----
+// Reads a torrent release title: quality, source, voices, seasons, years.
+// Release titles follow loose tracker conventions, e.g.
+//   "Пацаны / The Boys [S01-04] (2019-2024) WEB-DL 1080p | LostFilm, HDRezka Studio"
+//   "The Boys / Сезон: 1-4 / Серии: 1-8 из 8 [2019, WEB-DL 1080p] MVO (LostFilm) + Original + Sub"
 
-  register: function (adapter) {
-    for (var i = 0; i < this.list.length; i++) if (this.list[i].id === adapter.id) return;
-    this.list.push(adapter);
+// Studios and voice kinds found anywhere in a title. Each entry: [regex, label].
+var VOICE_KNOWN = [
+  [/lost\s*film/i, 'LostFilm'],
+  [/new\s*studio/i, 'NewStudio'],
+  [/кубик\s*в\s*кубе/i, 'Кубик в Кубе'],
+  [/jaskier/i, 'Jaskier'],
+  [/hd\s*rezka/i, 'HDRezka'],
+  [/alex\s*film/i, 'AlexFilm'],
+  [/baibako/i, 'BaibaKo'],
+  [/amedia/i, 'Amedia'],
+  [/sdi\s*media/i, 'SDI Media'],
+  [/пифагор/i, 'Пифагор'],
+  [/red\s*head\s*sound/i, 'Red Head Sound'],
+  [/tvshows/i, 'TVShows'],
+  [/кураж[\s-]*бамбей/i, 'Кураж-Бамбей'],
+  [/ultradox/i, 'Ultradox'],
+  [/cold\s*film/i, 'ColdFilm'],
+  [/novamedia/i, 'NovaMedia'],
+  [/gears\s*media/i, 'Gears Media'],
+  [/ideafilm/i, 'IdeaFilm'],
+  [/невафильм/i, 'Невафильм'],
+  [/anilibria/i, 'AniLibria'],
+  [/anidub/i, 'AniDub'],
+  [/dream\s*records/i, 'Dream Records'],
+  [/дубл(?:яж|ированный)|\bdub\b/i, 'Дубляж'],
+  [/многоголос|\bmvo\b/i, 'Многоголосый'],
+  [/двухголос|\bdvo\b/i, 'Двухголосый'],
+  [/одноголос/i, 'Одноголосый'],
+  [/авторск|\bavo\b/i, 'Авторский'],
+  [/\boriginal\b|оригинал/i, 'Оригинал'],
+  [/\bsubs?\b|субтитр/i, 'Субтитры']
+];
+
+// Rutracker short codes after "|": D, P, P1, P2, L, L1, L2, A.
+var VOICE_CODES = {
+  d: 'Дубляж',
+  p: 'Многоголосый',
+  p1: 'Одноголосый',
+  p2: 'Двухголосый',
+  l: 'Любительский',
+  l1: 'Любительский',
+  l2: 'Любительский',
+  a: 'Авторский',
+  sub: 'Субтитры',
+  original: 'Оригинал'
+};
+
+var TECH = /\b(?:\d{3,4}p|4k|uhd|hdr|sdr|web[\s-]?dl|web[\s-]?rip|bd[\s-]?rip|remux|blu[\s-]?ray|hdtv|dvd|rip|x26[45]|h\.?26[45]|hevc|avc|aac|ac3|dts|mkv|mp4|avi)\b/i;
+
+var Release = {
+  quality: function (title) {
+    var t = String(title || '');
+    if (/2160p|\b4k\b|\buhd\b/i.test(t)) return '4K';
+    if (/1080[pi]/i.test(t)) return '1080p';
+    if (/720p/i.test(t)) return '720p';
+    if (/480p|dvd\s*rip|sat\s*rip|tv\s*rip|\bdvd\b|camrip|\bts\b/i.test(t)) return 'SD';
+    return '';
   },
 
-  active: function () {
-    return this.list.filter(function (a) {
-      return a.enabled();
-    });
-  },
-
-  get: function (id) {
-    for (var i = 0; i < this.list.length; i++) if (this.list[i].id === id) return this.list[i];
-    return null;
-  },
-
-  // onFound(adapter, items) fires per source as its answer arrives.
-  searchAll: function (movie, onFound, onDone) {
-    var act = this.active();
-    Util.parallel(
-      act.map(function (a) {
-        return function (cb) {
-          a.search(movie, cb);
-        };
-      }),
-      Settings.timeout(),
-      function (r) {
-        if (!r.error && r.value && r.value.length) onFound(act[r.index], r.value);
-      },
-      function (results) {
-        onDone(results);
-      }
+  source: function (title) {
+    var m = String(title || '').match(
+      /\b(BDRemux|Remux|Blu-?Ray|BDRip|WEB-?DL|WEB-?DLRip|WEBRip|HDTVRip|HDTV|HDRip|DVDRip|CAMRip)\b/i
     );
+    return m ? m[1] : '';
   },
 
-  abort: function () {
-    this.list.forEach(function (a) {
-      if (a.abort) a.abort();
+  hdr: function (title) {
+    return /\bhdr|dolby\s*vision|\bdv\b/i.test(String(title || ''));
+  },
+
+  voices: function (title) {
+    var t = String(title || '');
+    var out = [];
+    var seen = {};
+
+    function add(label) {
+      var key = Util.norm(label);
+      if (!key || seen[key]) return;
+      seen[key] = true;
+      out.push(label);
+    }
+
+    VOICE_KNOWN.forEach(function (v) {
+      if (v[0].test(t)) add(v[1]);
     });
+
+    var bar = t.indexOf('|');
+    if (bar >= 0) {
+      t.slice(bar + 1)
+        .split(/[,|+]/)
+        .forEach(function (raw) {
+          var s = raw.replace(/^[\s\-–()[\]]+|[\s\-–()[\]]+$/g, '').replace(/^от\s+/i, '');
+          if (!s || s.length > 30 || !/[a-zа-яё]/i.test(s)) return;
+          var code = VOICE_CODES[s.toLowerCase()];
+          if (code) return add(code);
+          if (TECH.test(s)) return;
+          // Skip tokens a known pattern already labelled ("MVO" -> Многоголосый).
+          for (var i = 0; i < VOICE_KNOWN.length; i++) if (VOICE_KNOWN[i][0].test(s)) return;
+          add(s);
+        });
+    }
+    return out;
+  },
+
+  seasons: function (title) {
+    var t = String(title || '');
+    var set = {};
+    var m;
+
+    function range(a, b) {
+      a = parseInt(a, 10);
+      b = b ? parseInt(b, 10) : a;
+      if (isNaN(a)) return;
+      if (isNaN(b) || b < a || b - a > 40) b = a;
+      for (var i = a; i <= b; i++) set[i] = true;
+    }
+
+    // S01, S01E05, S01E01-10, S01-08, S01-S03
+    var sx = /(?:^|[^a-z0-9])s(\d{1,2})(?:(e\d{1,4}(?:\s*-\s*e?\d{1,4})?)|\s*-\s*s?(\d{1,2})(?!\d))?/gi;
+    while ((m = sx.exec(t))) range(m[1], m[2] ? null : m[3]);
+
+    // "Сезон: 1-4", "Сезоны 1-3", "Season 2"
+    var word = /(?:сезоны?|сезона|seasons?)\s*:?\s*(\d{1,2})(?:\s*-\s*(\d{1,2}))?/gi;
+    while ((m = word.exec(t))) range(m[1], m[2]);
+
+    // "1-3 сезон", "2 сезон"
+    var after = /(\d{1,2})(?:\s*-\s*(\d{1,2}))?\s*(?:-?й\s*)?сезон/gi;
+    while ((m = after.exec(t))) range(m[1], m[2]);
+
+    return Object.keys(set)
+      .map(Number)
+      .sort(function (a, b) {
+        return a - b;
+      });
+  },
+
+  years: function (title) {
+    var out = [];
+    var re = /(?:^|[^\d])((?:19|20)\d{2})(?!\d)/g;
+    var m;
+    while ((m = re.exec(String(title || '')))) out.push(parseInt(m[1], 10));
+    return out;
+  },
+
+  parse: function (title) {
+    return {
+      quality: Release.quality(title),
+      source: Release.source(title),
+      hdr: Release.hdr(title),
+      voices: Release.voices(title),
+      seasons: Release.seasons(title),
+      years: Release.years(title)
+    };
   }
 };
 
-// ---- jellyfin.js ----
-// Jellyfin adapter. Plays files as they are (static stream), so the Jellyfin
-// server never transcodes and the video goes straight to the player.
-// All dubs live inside the file as audio tracks: the player switches them,
-// so this adapter reports no separate voices.
-function Jellyfin() {
-  var net = new Lampa.Reguest();
-  var users = {};
+// ---- files.js ----
+// Reads the file list TorrServer reports for a torrent: keeps video files and
+// finds season and episode numbers in their names and folders.
+var VIDEO_EXT = /\.(mkv|mp4|m4v|avi|ts|m2ts|mts|mov|wmv|webm|mpg|mpeg|flv|vob|3gp)$/i;
+var NOT_EPISODE = { 264: 1, 265: 1, 480: 1, 576: 1, 720: 1, 1080: 1, 2160: 1 };
 
-  this.id = 'jellyfin';
-  this.name = 'Jellyfin';
+var Files = {
+  episode: function (name) {
+    var base = String(name).replace(/\.[^.]+$/, '');
+    var m;
+    if ((m = base.match(/s(\d{1,2})[ ._-]?e(\d{1,4})/i))) return { season: +m[1], episode: +m[2] };
+    if ((m = base.match(/\b(\d{1,2})x(\d{2,3})\b/i))) return { season: +m[1], episode: +m[2] };
+    if ((m = base.match(/(?:^|[^a-zа-я])(?:e|ep|episode|серия|эпизод)[ ._-]*(\d{1,4})/i)))
+      return { season: 0, episode: +m[1] };
+    if ((m = base.match(/(\d{1,4})[ ._-]*(?:серия|series)/i))) return { season: 0, episode: +m[1] };
+    if ((m = base.match(/^\[?(\d{1,3})(?!\d)/))) return { season: 0, episode: +m[1] };
+    var nums = base.match(/(?:^|[^\da-z])(\d{1,3})(?![\da-z])/gi) || [];
+    for (var i = 0; i < nums.length; i++) {
+      var n = parseInt(nums[i].replace(/\D/g, ''), 10);
+      if (!NOT_EPISODE[n]) return { season: 0, episode: n };
+    }
+    return { season: 0, episode: 0 };
+  },
 
-  function base() {
-    return String(Lampa.Storage.get('yopt_jf_url', '') || '')
-      .replace(/^\s+|\s+$/g, '')
-      .replace(/\/+$/, '');
-  }
+  seasonFromPath: function (path) {
+    var dirs = String(path).split(/[\\/]/).slice(0, -1);
+    for (var i = dirs.length - 1; i >= 0; i--) {
+      var m =
+        dirs[i].match(/(?:season|сезон)[ ._-]*(\d{1,2})/i) ||
+        dirs[i].match(/(\d{1,2})[ ._-]*(?:season|сезон)/i) ||
+        dirs[i].match(/(?:^|[^a-z0-9])s(\d{1,2})(?![\de])/i);
+      if (m) return +m[1];
+    }
+    return 0;
+  },
 
-  function token() {
-    return String(Lampa.Storage.get('yopt_jf_token', '') || '').replace(/^\s+|\s+$/g, '');
-  }
+  natural: function (a, b) {
+    var ax = String(a).toLowerCase().match(/\d+|\D+/g) || [];
+    var bx = String(b).toLowerCase().match(/\d+|\D+/g) || [];
+    for (var i = 0; i < Math.min(ax.length, bx.length); i++) {
+      if (ax[i] === bx[i]) continue;
+      var an = /^\d/.test(ax[i]);
+      var bn = /^\d/.test(bx[i]);
+      if (an && bn) return parseInt(ax[i], 10) - parseInt(bx[i], 10);
+      return ax[i] < bx[i] ? -1 : 1;
+    }
+    return ax.length - bx.length;
+  },
 
-  function get(path, query, cb) {
-    net.timeout(Settings.timeout());
-    net.silent(
-      base() + path + Util.qs(query),
-      function (json) {
-        if (typeof json === 'string') {
-          try {
-            json = JSON.parse(json);
-          } catch (e) {
-            return cb(new Error('Jellyfin: bad JSON'));
-          }
-        }
-        cb(null, json || {});
-      },
-      function (xhr) {
-        cb(new Error('Jellyfin: HTTP ' + ((xhr && xhr.status) || 0)));
-      },
-      false,
-      { dataType: 'json', headers: { 'X-Emby-Token': token() } }
-    );
-  }
+  // stats: TorrServer file_stats [{id, path, length}].
+  // fallbackSeason: the release's only season, when its name has one.
+  videos: function (stats, fallbackSeason) {
+    var list = (stats || [])
+      .filter(function (f) {
+        return VIDEO_EXT.test(f.path || '') && !/(?:^|[\\/._ -])sample(?:[\\/._ -]|$)/i.test(f.path);
+      })
+      .map(function (f) {
+        var name = String(f.path).split(/[\\/]/).pop();
+        var ep = Files.episode(name);
+        return {
+          id: f.id,
+          path: f.path,
+          name: name,
+          size: f.length || 0,
+          season: ep.season || Files.seasonFromPath(f.path) || fallbackSeason || 1,
+          episode: ep.episode
+        };
+      });
 
-  function user(cb) {
-    var t = token();
-    if (users[t]) return cb(null, users[t]);
-    get('/Users/Me', {}, function (err, json) {
-      if (err) return cb(err);
-      if (!json.Id) return cb(new Error('Jellyfin: token has no user'));
-      users[t] = json.Id;
-      cb(null, json.Id);
+    list.sort(function (a, b) {
+      return a.season - b.season || Files.natural(a.path, b.path);
     });
-  }
 
-  function toItem(it) {
-    return { id: it.Id, title: it.Name, year: it.ProductionYear || 0, series: it.Type === 'Series' };
-  }
-
-  this.enabled = function () {
-    return !!(base() && token());
-  };
-
-  this.search = function (movie, cb) {
-    var series = Util.isSeries(movie);
-    var titles = Util.titles(movie);
-    var type = series ? 'Series' : 'Movie';
-
-    user(function (err, uid) {
-      if (err) return cb(err);
-
-      // Exact match by TMDB id first; servers that ignore the filter just
-      // return unrelated items, which Jellyfin.pick throws away.
-      get(
-        '/Items',
-        {
-          userId: uid,
-          Recursive: true,
-          IncludeItemTypes: type,
-          AnyProviderIdEquals: 'Tmdb.' + movie.id,
-          Fields: 'ProviderIds',
-          Limit: 10
-        },
-        function (err, json) {
-          var exact = err ? [] : Jellyfin.pick((json && json.Items) || [], movie, true);
-          if (exact.length) return cb(null, exact.map(toItem));
-          byTitle(0);
-        }
-      );
-
-      function byTitle(i) {
-        if (i >= titles.length) return cb(null, []);
-        get(
-          '/Items',
-          {
-            userId: uid,
-            Recursive: true,
-            IncludeItemTypes: type,
-            searchTerm: titles[i],
-            Fields: 'ProviderIds',
-            Limit: 20
-          },
-          function (err, json) {
-            if (err) return cb(err);
-            var found = Jellyfin.pick(json.Items || [], movie, false);
-            if (found.length) cb(null, found.map(toItem));
-            else byTitle(i + 1);
-          }
-        );
-      }
+    // Number by order inside a season where names carry no usable number
+    // or the numbers repeat.
+    var bySeason = {};
+    list.forEach(function (f) {
+      (bySeason[f.season] = bySeason[f.season] || []).push(f);
     });
-  };
-
-  this.info = function (item, cb) {
-    if (!item.series) return cb(null, { voices: [], seasons: [] });
-    user(function (err, uid) {
-      if (err) return cb(err);
-      get('/Shows/' + item.id + '/Seasons', { userId: uid }, function (err, json) {
-        if (err) return cb(err);
-        var seasons = (json.Items || [])
-          .map(function (s) {
-            return { id: s.Id, number: s.IndexNumber || 0, title: s.Name };
-          })
-          .sort(function (a, b) {
-            return a.number - b.number;
-          });
-        cb(null, { voices: [], seasons: seasons });
+    Object.keys(bySeason).forEach(function (s) {
+      var group = bySeason[s];
+      var seen = {};
+      var bad = group.some(function (f) {
+        if (!f.episode || seen[f.episode]) return true;
+        seen[f.episode] = true;
+        return false;
+      });
+      if (bad) group.forEach(function (f, i) {
+        f.episode = i + 1;
+      });
+      else group.sort(function (a, b) {
+        return a.episode - b.episode;
       });
     });
-  };
 
-  this.episodes = function (item, season, voice, cb) {
-    user(function (err, uid) {
-      if (err) return cb(err);
-      get(
-        '/Shows/' + item.id + '/Episodes',
-        { userId: uid, seasonId: season.id, Fields: 'MediaSources' },
-        function (err, json) {
-          if (err) return cb(err);
-          cb(
+    return Object.keys(bySeason)
+      .map(Number)
+      .sort(function (a, b) {
+        return a - b;
+      })
+      .reduce(function (acc, s) {
+        return acc.concat(bySeason[s]);
+      }, []);
+  },
+
+  seasons: function (videos) {
+    var set = {};
+    videos.forEach(function (v) {
+      set[v.season] = true;
+    });
+    return Object.keys(set)
+      .map(Number)
+      .sort(function (a, b) {
+        return a - b;
+      });
+  },
+
+  largest: function (videos) {
+    var best = null;
+    videos.forEach(function (v) {
+      if (!best || v.size > best.size) best = v;
+    });
+    return best;
+  }
+};
+
+// ---- torrents.js ----
+// Torrent search results: one shape for every parser, relevance check,
+// de-duplication, and the facets (voice, quality, season) the tiles show.
+var Torrents = {
+  btih: function (magnet) {
+    var m = String(magnet || '').match(/btih:([a-z0-9]{32,40})/i);
+    return m ? m[1].toLowerCase() : '';
+  },
+
+  // Jackett, Lampa's parser and Prowlarr use different field names.
+  normalize: function (r, from) {
+    var t = {
+      title: r.Title || r.title || '',
+      tracker: r.Tracker || r.tracker || r.indexer || '',
+      size: +(r.Size || r.size || 0) || 0,
+      seeders: +(r.Seeders || r.seeders || 0) || 0,
+      peers: +(r.Peers || r.peers || r.leechers || 0) || 0,
+      magnet: r.MagnetUri || r.magnetUrl || r.magnet || '',
+      link: r.Link || r.downloadUrl || r.link || '',
+      date: r.PublishDate || r.publishDate || '',
+      from: from
+    };
+    t.hash = String(r.InfoHash || r.infoHash || r.hash || Torrents.btih(t.magnet) || '').toLowerCase();
+    if (typeof t.size !== 'number' || isNaN(t.size)) t.size = 0;
+    t.rel = Release.parse(t.title);
+    return t;
+  },
+
+  key: function (t) {
+    return t.hash || t.magnet || t.title + '|' + t.size;
+  },
+
+  // Adds new torrents to list in place, skipping ones already there.
+  merge: function (list, incoming) {
+    var seen = {};
+    list.forEach(function (t) {
+      seen[Torrents.key(t)] = true;
+    });
+    incoming.forEach(function (t) {
+      var k = Torrents.key(t);
+      if (seen[k] || !(t.magnet || t.link)) return;
+      seen[k] = true;
+      list.push(t);
+    });
+    return list;
+  },
+
+  relevant: function (movie, t) {
+    var name = Util.norm(t.title);
+    var titles = Util.titles(movie).filter(function (x) {
+      return Util.norm(x).length >= 2;
+    });
+    var hit = titles.some(function (x) {
+      return name.indexOf(Util.norm(x)) >= 0;
+    });
+    if (!hit) return false;
+
+    var year = Util.year(movie);
+    var years = t.rel.years;
+    if (!year || !years.length) return true;
+    if (Util.isSeries(movie)) {
+      // A series release may span many years: accept any year from the premiere on.
+      return years.some(function (y) {
+        return y >= year - 1;
+      });
+    }
+    return years.some(function (y) {
+      return Math.abs(y - year) <= 1;
+    });
+  },
+
+  // Counts for the filter tiles, most common first.
+  facets: function (list) {
+    var voices = {};
+    var qualities = {};
+    var seasons = {};
+    list.forEach(function (t) {
+      t.rel.voices.forEach(function (v) {
+        var k = Util.norm(v);
+        if (!voices[k]) voices[k] = { key: k, label: v, count: 0 };
+        voices[k].count++;
+      });
+      if (t.rel.quality) qualities[t.rel.quality] = (qualities[t.rel.quality] || 0) + 1;
+      t.rel.seasons.forEach(function (s) {
+        seasons[s] = (seasons[s] || 0) + 1;
+      });
+    });
+    var order = ['4K', '1080p', '720p', 'SD'];
+    return {
+      voices: Object.keys(voices)
+        .map(function (k) {
+          return voices[k];
+        })
+        .sort(function (a, b) {
+          return b.count - a.count || (a.label < b.label ? -1 : 1);
+        }),
+      qualities: order.filter(function (q) {
+        return qualities[q];
+      }),
+      seasons: Object.keys(seasons)
+        .map(Number)
+        .sort(function (a, b) {
+          return a - b;
+        })
+    };
+  },
+
+  // filter: {voice: key|'', quality: label|'', season: n|0}
+  filter: function (list, filter) {
+    return list
+      .filter(function (t) {
+        if (filter.quality && t.rel.quality !== filter.quality) return false;
+        if (filter.season && t.rel.seasons.length && t.rel.seasons.indexOf(filter.season) < 0) return false;
+        if (filter.voice) {
+          var ok = t.rel.voices.some(function (v) {
+            return Util.norm(v) === filter.voice;
+          });
+          if (!ok) return false;
+        }
+        return true;
+      })
+      .sort(function (a, b) {
+        return b.seeders - a.seeders || b.size - a.size;
+      });
+  },
+
+  size: function (bytes) {
+    if (!bytes) return '';
+    var units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    var i = 0;
+    var n = bytes;
+    while (n >= 1024 && i < units.length - 1) {
+      n /= 1024;
+      i++;
+    }
+    return (n >= 10 || i < 3 ? Math.round(n) : Math.round(n * 10) / 10) + ' ' + units[i];
+  },
+
+  seasonsLabel: function (seasons) {
+    if (!seasons.length) return '';
+    if (seasons.length === 1) return 'S' + seasons[0];
+    var contiguous = seasons[seasons.length - 1] - seasons[0] === seasons.length - 1;
+    return contiguous ? 'S' + seasons[0] + '–' + seasons[seasons.length - 1] : 'S' + seasons.join(',');
+  }
+};
+
+// ---- sources.js ----
+// Torrent parsers. Each runs in the client and asks its service directly.
+//
+// Parser contract:
+//   id, name
+//   enabled()           -> bool
+//   search(movie, cb)   -> cb(err, [torrent])   torrent: Torrents.normalize(...)
+//   abort()             optional
+function bool(v) {
+  return v === true || v === 'true';
+}
+
+function cleanUrl(u) {
+  u = String(u || '').replace(/^\s+|\s+$/g, '').replace(/\/+$/, '');
+  if (u && !/^https?:\/\//i.test(u)) u = 'http://' + u;
+  return u;
+}
+
+function getJson(net, url, params, cb) {
+  net.timeout(Settings.timeout());
+  net.silent(
+    url,
+    function (json) {
+      if (typeof json === 'string') {
+        try {
+          json = JSON.parse(json);
+        } catch (e) {
+          return cb(new Error('bad JSON'));
+        }
+      }
+      cb(null, json);
+    },
+    function (xhr) {
+      cb(new Error('HTTP ' + ((xhr && xhr.status) || 0)));
+    },
+    false,
+    params || { dataType: 'json' }
+  );
+}
+
+// Searches by every title (original and localized) and merges the answers.
+function searchTitles(movie, one, cb) {
+  var titles = Util.titles(movie).slice(0, 2);
+  var year = Util.year(movie);
+  Util.parallel(
+    titles.map(function (t) {
+      return function (done) {
+        one(Util.isSeries(movie) || !year ? t : t + ' ' + year, done);
+      };
+    }),
+    Settings.timeout(),
+    null,
+    function (results) {
+      var list = [];
+      var error = null;
+      results.forEach(function (r) {
+        if (r.error) error = r.error;
+        else Torrents.merge(list, r.value || []);
+      });
+      if (!list.length && error) return cb(error);
+      cb(null, list);
+    }
+  );
+}
+
+// The parser the user already set up in Lampa (Jackett, Prowlarr, ...).
+function LampaParser() {
+  this.id = 'lampa';
+  this.name = 'Lampa';
+  this.enabled = function () {
+    return !!(Lampa.Parser && Lampa.Parser.get) &&
+      bool(Lampa.Storage.get('parser_use', false)) &&
+      bool(Lampa.Storage.get('yopt_lampa_parser', true));
+  };
+  this.search = function (movie, cb) {
+    var titles = Util.titles(movie);
+    var called = false;
+    function done(err, list) {
+      if (called) return;
+      called = true;
+      cb(err, list);
+    }
+    try {
+      Lampa.Parser.get(
+        {
+          search: titles[0],
+          search_one: titles[1] || titles[0],
+          search_two: titles[0],
+          movie: movie,
+          page: 1
+        },
+        function (data) {
+          var raw = (data && (data.Results || data.results)) || [];
+          done(
             null,
-            (json.Items || []).map(function (e) {
-              return {
-                id: e.Id,
-                season: e.ParentIndexNumber || season.number,
-                episode: e.IndexNumber || 0,
-                title: e.Name,
-                media: e.MediaSources || null
-              };
+            raw.map(function (r) {
+              return Torrents.normalize(r, 'Lampa');
             })
           );
+        },
+        function (e) {
+          done(new Error('Lampa parser: ' + ((e && e.message) || e || 'error')));
         }
       );
-    });
+    } catch (e) {
+      done(e);
+    }
   };
+}
 
-  this.stream = function (item, ref, voice, cb) {
-    var id = ref ? ref.id : item.id;
-    if (ref && ref.media) return cb(null, Jellyfin.streamInfo(base(), token(), id, ref.media));
-    user(function (err, uid) {
-      if (err) return cb(err);
-      get('/Items', { userId: uid, ids: id, Fields: 'MediaSources' }, function (err, json) {
-        if (err) return cb(err);
-        var it = (json.Items || [])[0] || {};
-        cb(null, Jellyfin.streamInfo(base(), token(), id, it.MediaSources || []));
-      });
-    });
+function Jackett() {
+  var net = new Lampa.Reguest();
+  this.id = 'jackett';
+  this.name = 'Jackett';
+  function url() {
+    return cleanUrl(Lampa.Storage.get('yopt_jackett_url', ''));
+  }
+  this.enabled = function () {
+    return !!url();
   };
-
+  this.search = function (movie, cb) {
+    var key = String(Lampa.Storage.get('yopt_jackett_key', '') || '');
+    searchTitles(
+      movie,
+      function (query, done) {
+        getJson(
+          net,
+          url() + '/api/v2.0/indexers/all/results' + Util.qs({ apikey: key, Query: query }),
+          null,
+          function (err, json) {
+            if (err) return done(new Error('Jackett: ' + err.message));
+            done(
+              null,
+              ((json && json.Results) || []).map(function (r) {
+                return Torrents.normalize(r, 'Jackett');
+              })
+            );
+          }
+        );
+      },
+      cb
+    );
+  };
   this.abort = function () {
     net.clear();
   };
 }
 
-// Keeps library items that are this title. strict: TMDB id only.
-Jellyfin.pick = function (items, movie, strict) {
-  var tmdb = String(movie.id);
-  var byId = items.filter(function (it) {
-    var p = it.ProviderIds || {};
-    return String(p.Tmdb || p.tmdb || '') === tmdb;
-  });
-  if (byId.length || strict) return byId;
+function Prowlarr() {
+  var net = new Lampa.Reguest();
+  this.id = 'prowlarr';
+  this.name = 'Prowlarr';
+  function url() {
+    return cleanUrl(Lampa.Storage.get('yopt_prowlarr_url', ''));
+  }
+  this.enabled = function () {
+    return !!(url() && Lampa.Storage.get('yopt_prowlarr_key', ''));
+  };
+  this.search = function (movie, cb) {
+    var key = String(Lampa.Storage.get('yopt_prowlarr_key', '') || '');
+    searchTitles(
+      movie,
+      function (query, done) {
+        getJson(
+          net,
+          url() + '/api/v1/search' + Util.qs({ query: query, type: 'search', limit: 100, apikey: key }),
+          null,
+          function (err, json) {
+            if (err) return done(new Error('Prowlarr: ' + err.message));
+            done(
+              null,
+              (Object.prototype.toString.call(json) === '[object Array]' ? json : []).map(function (r) {
+                return Torrents.normalize(r, 'Prowlarr');
+              })
+            );
+          }
+        );
+      },
+      cb
+    );
+  };
+  this.abort = function () {
+    net.clear();
+  };
+}
 
-  var names = {};
-  Util.titles(movie).forEach(function (t) {
-    names[Util.norm(t)] = true;
-  });
-  var year = Util.year(movie);
-  return items.filter(function (it) {
-    if (!names[Util.norm(it.Name)] && !names[Util.norm(it.OriginalTitle)]) return false;
-    if (!year || !it.ProductionYear) return true;
-    return Math.abs(it.ProductionYear - year) <= 1;
-  });
+var Sources = {
+  list: [],
+
+  register: function (parser) {
+    for (var i = 0; i < this.list.length; i++) if (this.list[i].id === parser.id) return;
+    this.list.push(parser);
+  },
+
+  active: function () {
+    return this.list.filter(function (p) {
+      return p.enabled();
+    });
+  },
+
+  // onFound(parser, torrents) fires per parser as its answer arrives.
+  searchAll: function (movie, onFound, onDone) {
+    var act = this.active();
+    Util.parallel(
+      act.map(function (p) {
+        return function (cb) {
+          p.search(movie, cb);
+        };
+      }),
+      Settings.timeout() * 2,
+      function (r) {
+        if (!r.error && r.value && r.value.length) onFound(act[r.index], r.value);
+      },
+      onDone
+    );
+  },
+
+  abort: function () {
+    this.list.forEach(function (p) {
+      if (p.abort) p.abort();
+    });
+  }
 };
 
-// Direct-play links. The token goes in the query because the player cannot
-// send headers; both spellings are sent since Jellyfin renamed the parameter.
-Jellyfin.streamInfo = function (base, token, itemId, mediaSources) {
-  var auth = 'api_key=' + encodeURIComponent(token) + '&ApiKey=' + encodeURIComponent(token);
+// ---- torrserver.js ----
+// TorrServer client. TorrServer is the torrent engine the user already runs
+// for Lampa (on the device or in the home network); it turns a torrent into
+// an HTTP stream that the player reads directly.
+// Uses Lampa's own TorrServer settings unless YOPT has its own address.
+var TS = {
+  net: null,
 
-  function link(ms) {
-    var ext = ms && ms.Container ? '.' + String(ms.Container).split(',')[0] : '';
-    var q = 'static=true' + (ms && ms.Id ? '&mediaSourceId=' + encodeURIComponent(ms.Id) : '');
-    return base + '/Videos/' + itemId + '/stream' + ext + '?' + q + '&' + auth;
-  }
+  base: function () {
+    var own = Lampa.Storage.get('yopt_ts_url', '');
+    if (own) return cleanUrl(own);
+    var two = Lampa.Storage.get('torrserver_use_link', 'one') === 'two';
+    return cleanUrl(Lampa.Storage.get(two ? 'torrserver_url_two' : 'torrserver_url', ''));
+  },
 
-  function height(ms) {
-    var streams = ms.MediaStreams || [];
-    for (var i = 0; i < streams.length; i++) {
-      if (streams[i].Type === 'Video') return streams[i].Height || 0;
+  auth: function () {
+    if (!bool(Lampa.Storage.get('torrserver_auth', false))) return null;
+    var user = Lampa.Storage.get('torrserver_login', '');
+    if (!user) return null;
+    return { user: String(user), pass: String(Lampa.Storage.get('torrserver_password', '') || '') };
+  },
+
+  post: function (body, cb) {
+    if (!TS.net) TS.net = new Lampa.Reguest();
+    var headers = {};
+    var a = TS.auth();
+    if (a) headers.Authorization = 'Basic ' + btoa(unescape(encodeURIComponent(a.user + ':' + a.pass)));
+    TS.net.timeout(15000);
+    TS.net.silent(
+      TS.base() + '/torrents',
+      function (json) {
+        if (typeof json === 'string') {
+          try {
+            json = JSON.parse(json);
+          } catch (e) {
+            return cb(new Error('TorrServer: bad JSON'));
+          }
+        }
+        cb(null, json || {});
+      },
+      function (xhr) {
+        cb(new Error('TorrServer: HTTP ' + ((xhr && xhr.status) || 0)));
+      },
+      JSON.stringify(body),
+      { dataType: 'json', headers: headers }
+    );
+  },
+
+  add: function (torrent, movie, cb) {
+    TS.post(
+      {
+        action: 'add',
+        link: torrent.magnet || torrent.link,
+        title: '[YOPT] ' + (movie.title || movie.name || torrent.title),
+        poster: movie.poster_path ? 'https://image.tmdb.org/t/p/w300' + movie.poster_path : '',
+        save_to_db: false
+      },
+      function (err, json) {
+        if (err) return cb(err);
+        if (!json.hash) return cb(new Error('TorrServer: no hash'));
+        cb(null, String(json.hash).toLowerCase());
+      }
+    );
+  },
+
+  // Metadata comes from peers, so the file list may take a while.
+  files: function (hash, timeout, cancelled, cb) {
+    var until = Date.now() + timeout;
+    function tick() {
+      if (cancelled()) return;
+      TS.post({ action: 'get', hash: hash }, function (err, json) {
+        if (cancelled()) return;
+        var stats = !err && json && json.file_stats;
+        if (stats && stats.length) return cb(null, stats);
+        if (Date.now() >= until) return cb(err || new Error('TorrServer: no peers'));
+        setTimeout(tick, 1500);
+      });
     }
-    return 0;
+    tick();
+  },
+
+  stream: function (hash, file) {
+    var base = TS.base();
+    var a = TS.auth();
+    if (a) {
+      base = base.replace(
+        /^(https?:\/\/)/i,
+        '$1' + encodeURIComponent(a.user) + ':' + encodeURIComponent(a.pass) + '@'
+      );
+    }
+    return (
+      base + '/stream/' + encodeURIComponent(file.name) +
+      '?link=' + hash + '&index=' + file.id + '&play'
+    );
+  },
+
+  abort: function () {
+    if (TS.net) TS.net.clear();
   }
-
-  if (!mediaSources || !mediaSources.length) {
-    return { url: link(null), quality: {}, subtitles: [] };
-  }
-
-  var sorted = mediaSources.slice().sort(function (a, b) {
-    return height(b) - height(a);
-  });
-  var quality = {};
-  sorted.forEach(function (ms) {
-    var label = Util.quality(height(ms));
-    if (!quality[label]) quality[label] = link(ms);
-  });
-
-  // External text subtitles only: embedded tracks are read by the player
-  // itself, and extracting them would make the server run ffmpeg.
-  var first = sorted[0];
-  var subtitles = (first.MediaStreams || [])
-    .filter(function (s) {
-      return s.Type === 'Subtitle' && s.IsExternal && s.IsTextSubtitleStream;
-    })
-    .map(function (s) {
-      return {
-        label: s.DisplayTitle || s.Title || s.Language || 'Sub ' + s.Index,
-        url:
-          base + '/Videos/' + itemId + '/' + encodeURIComponent(first.Id) +
-          '/Subtitles/' + s.Index + '/0/Stream.vtt?' + auth
-      };
-    });
-
-  return { url: link(first), quality: Object.keys(quality).length > 1 ? quality : {}, subtitles: subtitles };
 };
 
 // ---- component.js ----
-// The "Online" screen: tiles, not lists. Rows of source, voice and season
-// tiles, then a grid of episode tiles (or one Play tile for a movie).
+// The torrent screen, built from tiles:
+//   list stage:  Continue, Voice, Quality, Season filter rows, then a grid of releases;
+//   files stage: the opened release, its seasons, then a grid of episodes (or files).
 // Lampa's Navigator moves focus across tiles by geometry, so the grid works
-// with a TV remote out of the box.
+// with a TV remote as is.
 var CSS =
   '<style>' +
   '.yopt{padding:0 1.5em 3em}' +
   '.yopt-row__title{font-size:1.05em;opacity:.55;margin:1.3em 0 .5em .1em}' +
   '.yopt-tiles{display:flex;flex-wrap:wrap;margin:0 -.4em}' +
   '.yopt-tile{position:relative;overflow:hidden;margin:.4em;padding:.8em 1.2em;border-radius:.7em;' +
-  'background:rgba(255,255,255,.08);min-width:7em;box-sizing:border-box}' +
+  'background:rgba(255,255,255,.08);min-width:6em;box-sizing:border-box}' +
   '.yopt-tile.active{background:rgba(255,255,255,.24)}' +
   '.yopt-tile.focus{background:#fff;color:#000}' +
   '.yopt-tile__name{font-size:1.2em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-  '.yopt-tile__sub{font-size:.85em;opacity:.7;margin-top:.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-  '.yopt-ep{width:12.5em;min-height:6.5em}' +
+  '.yopt-tile__sub{font-size:.85em;opacity:.75;margin-top:.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+  '.yopt-tile__meta{font-size:.8em;opacity:.6;margin-top:.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+  '.yopt-tor{width:21em}' +
+  '.yopt-tor .yopt-tile__name{font-size:1.1em}' +
+  '.yopt-ep{width:12.5em;min-height:6.2em}' +
   '.yopt-ep .yopt-tile__name{font-size:2em;font-weight:700}' +
-  '.yopt-ep.watched{opacity:.5}.yopt-ep.watched.focus{opacity:1}' +
-  '.yopt-ep.last:after{content:"";position:absolute;top:.6em;right:.6em;width:.6em;height:.6em;border-radius:50%;background:#e33}' +
+  '.yopt-file{width:21em}' +
+  '.yopt-watched{opacity:.5}.yopt-watched.focus{opacity:1}' +
+  '.yopt-last:after{content:"";position:absolute;top:.6em;right:.6em;width:.6em;height:.6em;border-radius:50%;background:#e33}' +
   '.yopt-bar{position:absolute;left:0;bottom:0;height:.28em;background:#e33}' +
-  '.yopt-play{min-width:16em;text-align:center}' +
-  '.yopt-play .yopt-tile__name{font-size:1.5em}' +
+  '.yopt-play{min-width:16em}' +
+  '.yopt-play .yopt-tile__name{font-size:1.4em}' +
   '.yopt-msg{padding:2em .2em;opacity:.7;font-size:1.2em}' +
   '</style>';
+
+var MAX_TILES = 80;
+var MAX_VOICES = 14;
 
 function Component(object) {
   var self = this;
@@ -575,76 +1066,39 @@ function Component(object) {
   var scroll = new Lampa.Scroll({ mask: true, over: true, step: 250 });
   var body = $('<div class="yopt"></div>');
 
-  var matches = []; // [{adapter, item}]
-  var state = { match: -1, voice: null, season: -1 };
-  var info = null; // {voices, seasons} of the selected match
-  var episodes = null;
-  var message = Lang.t('yopt_searching');
+  var all = []; // relevant torrents, in arrival order (indexes are stable)
+  var searching = true;
+  var filter = { voice: pref.voice || '', quality: pref.quality || '', season: series ? pref.season || 0 : 0 };
+  var stage = 'list';
+  var opened = null; // {torrent, hash, videos, seasons, season}
+  var message = '';
   var focusKey = null;
+  var listFocus = null;
   var started = false;
   var shown = false;
   var destroyed = false;
   var redraw = false;
-  var token = 0; // bumps on every selection, drops stale answers
+  var token = 0;
 
   scroll.body().append(body);
 
-  // ---------- data ----------
+  // ---------- helpers ----------
 
-  function selectMatch(index) {
-    state.match = index;
-    state.voice = null;
-    state.season = -1;
-    info = null;
-    episodes = null;
-    message = Lang.t('yopt_loading');
-    draw();
-    var m = matches[index];
-    var my = ++token;
-    m.adapter.info(m.item, function (err, data) {
-      if (destroyed || my !== token) return;
-      if (err) return fail(err);
-      info = data || { voices: [], seasons: [] };
-      var voices = info.voices || [];
-      state.voice = Component.pickVoice(voices, pref.voice);
-      if (series) {
-        state.season = Component.pickSeason(info.seasons || [], pref.season);
-        if (state.season < 0) {
-          message = Lang.t('yopt_nothing');
-          return draw();
-        }
-        loadEpisodes();
-      } else {
-        message = '';
-        focusKey = focusKey || 'play';
-        draw();
-        show();
-      }
+  function views(list) {
+    return list.map(function (f) {
+      return Lampa.Timeline.view(Util.hash(movie, f.season, f.episode));
     });
   }
 
-  function loadEpisodes() {
-    var m = matches[state.match];
-    var season = info.seasons[state.season];
-    episodes = null;
-    message = Lang.t('yopt_loading');
-    draw();
-    var my = ++token;
-    m.adapter.episodes(m.item, season, state.voice, function (err, list) {
-      if (destroyed || my !== token) return;
-      if (err) return fail(err);
-      episodes = list || [];
-      message = episodes.length ? '' : Lang.t('yopt_nothing');
-      if (!focusKey || focusKey.indexOf('ep:') !== 0) {
-        var views = episodes.map(function (e) {
-          return Lampa.Timeline.view(Util.hash(movie, e.season, e.episode));
-        });
-        var i = Component.pickEpisode(episodes, pref, views);
-        if (i >= 0) focusKey = 'ep:' + i;
-      }
-      draw();
-      show();
+  function seasonEpisodes() {
+    return opened.videos.filter(function (v) {
+      return v.season === opened.season;
     });
+  }
+
+  function remember(patch) {
+    Prefs.set(prefKey, patch);
+    pref = Prefs.get(prefKey) || {};
   }
 
   function fail(err) {
@@ -653,83 +1107,113 @@ function Component(object) {
     show();
   }
 
-  function remember(extra) {
-    var m = matches[state.match];
-    var patch = {
-      source: m.adapter.id,
-      item: m.item.id,
-      voice: state.voice,
-      season: info && info.seasons[state.season] ? info.seasons[state.season].number : null
-    };
-    for (var k in extra) if (extra.hasOwnProperty(k)) patch[k] = extra[k];
-    Prefs.set(prefKey, patch);
-    pref = Prefs.get(prefKey) || {};
+  // Filter values the current results cannot satisfy count as "All".
+  function effective(f) {
+    var eff = { voice: filter.voice, quality: filter.quality, season: filter.season };
+    if (searching) return eff;
+    var hasVoice = f.voices.some(function (v) {
+      return v.key === eff.voice;
+    });
+    if (!hasVoice) eff.voice = '';
+    if (f.qualities.indexOf(eff.quality) < 0) eff.quality = '';
+    if (f.seasons.indexOf(eff.season) < 0) eff.season = 0;
+    return eff;
   }
 
-  // ---------- play ----------
+  // ---------- open & play ----------
 
-  function title() {
-    return movie.title || movie.name || '';
-  }
+  function openTorrent(t, resume) {
+    listFocus = focusKey;
+    stage = 'files';
+    opened = { torrent: t, hash: '', videos: null, seasons: [], season: 0 };
+    message = Lang.t('yopt_connecting');
+    focusKey = 'back';
+    draw();
+    show();
 
-  function playMovie() {
-    var m = matches[state.match];
-    self.activity.loader(true);
-    m.adapter.stream(m.item, null, state.voice, function (err, s) {
-      self.activity.loader(false);
-      if (destroyed) return;
-      if (err || !s || !s.url) return Lampa.Noty.show(Lang.t('yopt_error'));
-      var element = {
-        title: title(),
-        url: s.url,
-        quality: s.quality,
-        subtitles: s.subtitles,
-        timeline: Lampa.Timeline.view(Util.hash(movie))
-      };
-      remember({});
-      redraw = true;
-      Lampa.Player.play(element);
-      Lampa.Player.playlist([element]);
+    var my = ++token;
+    function stale() {
+      return destroyed || my !== token;
+    }
+
+    TS.add(t, movie, function (err, hash) {
+      if (stale()) return;
+      if (err) return fail(err);
+      opened.hash = hash;
+
+      TS.files(hash, 60000, stale, function (err, stats) {
+        if (stale()) return;
+        if (err) return fail(err);
+
+        var single = t.rel && t.rel.seasons.length === 1 ? t.rel.seasons[0] : 0;
+        var vids = Files.videos(stats, single);
+        if (!vids.length) {
+          message = Lang.t('yopt_no_video');
+          return draw();
+        }
+        opened.videos = vids;
+        opened.seasons = Files.seasons(vids);
+        message = '';
+        var prev = pref.hash === hash ? pref : {};
+
+        if (series) {
+          var s = opened.seasons[0];
+          if (prev.season && opened.seasons.indexOf(prev.season) >= 0) s = prev.season;
+          else if (filter.season && opened.seasons.indexOf(filter.season) >= 0) s = filter.season;
+          opened.season = s;
+          var eps = seasonEpisodes();
+          var i = Component.pickEpisode(eps, prev, views(eps));
+          focusKey = 'ep:' + i;
+          remember({ hash: hash, link: t.magnet || t.link, title: t.title, season: s });
+          draw();
+          if (resume) playEpisode(i);
+        } else {
+          var pick = Files.largest(vids);
+          for (var k = 0; k < vids.length; k++) if (prev.file === vids[k].id) pick = vids[k];
+          focusKey = 'file:' + vids.indexOf(pick);
+          remember({ hash: hash, link: t.magnet || t.link, title: t.title });
+          draw();
+          if (resume || vids.length === 1) playFile(pick);
+        }
+      });
     });
   }
 
   function playEpisode(index) {
-    var m = matches[state.match];
-    var list = episodes.slice();
-    self.activity.loader(true);
-    Util.parallel(
-      list.map(function (e) {
-        return function (cb) {
-          m.adapter.stream(m.item, e, state.voice, cb);
-        };
-      }),
-      Settings.timeout(),
-      null,
-      function (results) {
-        self.activity.loader(false);
-        if (destroyed) return;
-        var playlist = Component.playlist(movie, list, results);
-        var first = null;
-        for (var i = 0; i < playlist.length; i++) if (playlist[i].index === index) first = playlist[i];
-        if (!first) return Lampa.Noty.show(Lang.t('yopt_error'));
-        remember({ episode: list[index].episode });
-        redraw = true;
-        Lampa.Player.play(first);
-        Lampa.Player.playlist(playlist);
-      }
-    );
+    var list = Component.playlist(movie, opened.hash, seasonEpisodes());
+    if (!list[index]) return;
+    var e = seasonEpisodes()[index];
+    remember({ season: e.season, episode: e.episode });
+    redraw = true;
+    Lampa.Player.play(list[index]);
+    Lampa.Player.playlist(list);
+  }
+
+  function playFile(f) {
+    var element = {
+      title: movie.title || movie.name || f.name,
+      url: TS.stream(opened.hash, f),
+      timeline: Lampa.Timeline.view(Util.hash(movie))
+    };
+    remember({ file: f.id });
+    redraw = true;
+    Lampa.Player.play(element);
+    Lampa.Player.playlist([element]);
   }
 
   // ---------- view ----------
 
-  function tile(key, cls, name, sub, onEnter) {
+  function tile(key, cls, name, sub, meta, onEnter) {
     var el = $(
-      '<div class="yopt-tile selector ' + cls + '"><div class="yopt-tile__name"></div><div class="yopt-tile__sub"></div></div>'
+      '<div class="yopt-tile selector ' + cls + '"><div class="yopt-tile__name"></div>' +
+        '<div class="yopt-tile__sub"></div><div class="yopt-tile__meta"></div></div>'
     );
     el.attr('data-key', key);
     el.find('.yopt-tile__name').text(name);
     if (sub) el.find('.yopt-tile__sub').text(sub);
     else el.find('.yopt-tile__sub').remove();
+    if (meta) el.find('.yopt-tile__meta').text(meta);
+    else el.find('.yopt-tile__meta').remove();
     el.on('hover:focus', function () {
       focusKey = key;
       scroll.update(el, true);
@@ -745,84 +1229,166 @@ function Component(object) {
     return r.find('.yopt-tiles');
   }
 
-  function draw() {
-    if (destroyed) return;
-    body.empty();
+  function progress(el, view) {
+    if (view && view.percent > 0) el.append($('<div class="yopt-bar"></div>').css('width', view.percent + '%'));
+    if (view && view.percent >= 90) el.addClass('yopt-watched');
+  }
 
-    if (matches.length) {
-      var srcRow = row(Lang.t('yopt_source'));
-      matches.forEach(function (m, i) {
-        var sub = m.item.title + (m.item.year ? ' (' + m.item.year + ')' : '');
-        srcRow.append(
-          tile('src:' + i, i === state.match ? 'active' : '', m.adapter.name, sub, function () {
-            if (state.match !== i) selectMatch(i);
-          })
-        );
-      });
+  function setFilter(name, value) {
+    filter[name] = value;
+    // Voice and quality are remembered per title; the season filter is not,
+    // since pref.season tracks the episode being watched.
+    if (name !== 'season') {
+      var patch = {};
+      patch[name] = value;
+      remember(patch);
     }
+    focusKey = null;
+    draw();
+  }
 
-    var voices = (info && info.voices) || [];
-    if (voices.length > 1) {
-      var vRow = row(Lang.t('yopt_voice'));
-      voices.forEach(function (v) {
-        vRow.append(
-          tile('voice:' + v.id, v.id === state.voice ? 'active' : '', v.title, '', function () {
-            if (state.voice === v.id) return;
-            state.voice = v.id;
-            remember({});
-            if (series) loadEpisodes();
-            else draw();
-          })
-        );
-      });
-    }
-
-    var seasons = (info && info.seasons) || [];
-    if (series && seasons.length) {
-      var sRow = row(Lang.t('yopt_season'));
-      seasons.forEach(function (s, i) {
-        sRow.append(
-          tile('season:' + i, i === state.season ? 'active' : '', String(s.number), s.title, function () {
-            if (state.season === i) return;
-            state.season = i;
-            focusKey = null;
-            remember({});
-            loadEpisodes();
-          })
-        );
-      });
+  function drawList() {
+    if (pref.link) {
+      var label = series && pref.episode ? 'S' + Util.pad(pref.season || 1) + 'E' + Util.pad(pref.episode) : '';
+      row(Lang.t('yopt_continue')).append(
+        tile('continue', 'yopt-play', '▶ ' + (label || Lang.t('yopt_continue')), pref.title || '', '', function () {
+          openTorrent(
+            { title: pref.title || '', magnet: pref.link, link: pref.link, hash: pref.hash, rel: Release.parse(pref.title) },
+            true
+          );
+        })
+      );
     }
 
     if (message) {
       body.append($('<div class="yopt-msg"></div>').text(message));
-    } else if (series && episodes) {
-      var eRow = row(Lang.t('yopt_episodes'));
-      episodes.forEach(function (e, i) {
-        var view = Lampa.Timeline.view(Util.hash(movie, e.season, e.episode));
-        var cls = 'yopt-ep';
-        if (view && view.percent >= 90) cls += ' watched';
-        if (pref.episode === e.episode && pref.season === e.season) cls += ' last';
-        var el = tile('ep:' + i, cls, Util.pad(e.episode), e.title || Lang.t('yopt_episode'), function () {
-          playEpisode(i);
-        });
-        if (view && view.percent > 0) el.append($('<div class="yopt-bar"></div>').css('width', view.percent + '%'));
-        eRow.append(el);
-      });
-    } else if (!series && state.match >= 0) {
-      var mview = Lampa.Timeline.view(Util.hash(movie));
-      var label = mview && mview.percent > 0 && mview.percent < 90 ? Lang.t('yopt_continue') : Lang.t('yopt_play');
-      var pRow = row(title());
-      var play = tile('play', 'yopt-play', '▶ ' + label, matches[state.match].adapter.name, playMovie);
-      if (mview && mview.percent > 0) play.append($('<div class="yopt-bar"></div>').css('width', mview.percent + '%'));
-      pRow.append(play);
+      return;
     }
 
+    var f = Torrents.facets(all);
+    var eff = effective(f);
+
+    if (f.voices.length) {
+      var vRow = row(Lang.t('yopt_voice'));
+      vRow.append(tile('v:', eff.voice ? '' : 'active', Lang.t('yopt_all'), '', '', function () {
+        setFilter('voice', '');
+      }));
+      f.voices.slice(0, MAX_VOICES).forEach(function (v) {
+        vRow.append(tile('v:' + v.key, eff.voice === v.key ? 'active' : '', v.label, String(v.count), '', function () {
+          setFilter('voice', v.key);
+        }));
+      });
+    }
+
+    if (f.qualities.length > 1) {
+      var qRow = row(Lang.t('yopt_quality'));
+      qRow.append(tile('q:', eff.quality ? '' : 'active', Lang.t('yopt_all'), '', '', function () {
+        setFilter('quality', '');
+      }));
+      f.qualities.forEach(function (q) {
+        qRow.append(tile('q:' + q, eff.quality === q ? 'active' : '', q, '', '', function () {
+          setFilter('quality', q);
+        }));
+      });
+    }
+
+    if (series && f.seasons.length) {
+      var sRow = row(Lang.t('yopt_season'));
+      sRow.append(tile('s:0', eff.season ? '' : 'active', Lang.t('yopt_all'), '', '', function () {
+        setFilter('season', 0);
+      }));
+      f.seasons.forEach(function (s) {
+        sRow.append(tile('s:' + s, eff.season === s ? 'active' : '', String(s), '', '', function () {
+          setFilter('season', s);
+        }));
+      });
+    }
+
+    var list = Torrents.filter(all, eff);
+    if (list.length) {
+      var tRow = row(Lang.t('yopt_releases') + ' · ' + list.length);
+      list.slice(0, MAX_TILES).forEach(function (t) {
+        var r = t.rel;
+        var name = [r.quality, r.source, r.hdr ? 'HDR' : '', Torrents.seasonsLabel(r.seasons)]
+          .filter(Boolean)
+          .join(' · ');
+        var sub = r.voices.slice(0, 3).join(', ') || t.title;
+        var meta = [t.tracker, Torrents.size(t.size), '↑' + t.seeders].filter(Boolean).join(' · ');
+        var el = tile('tor:' + all.indexOf(t), 'yopt-tor', name || t.title, sub, meta, function () {
+          openTorrent(t, false);
+        });
+        el.attr('title', t.title);
+        tRow.append(el);
+      });
+    }
+
+    if (searching) body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_searching')));
+    else if (!list.length) body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_nothing')));
+  }
+
+  function drawFiles() {
+    var t = opened.torrent;
+    var meta = [t.tracker, Torrents.size(t.size)].filter(Boolean).join(' · ');
+    row(Lang.t('yopt_release')).append(
+      tile('back', 'yopt-tor active', t.title, Lang.t('yopt_back'), meta, function () {
+        self.back();
+      })
+    );
+
+    if (message) {
+      body.append($('<div class="yopt-msg"></div>').text(message));
+      return;
+    }
+
+    if (series) {
+      if (opened.seasons.length > 1) {
+        var sRow = row(Lang.t('yopt_season'));
+        opened.seasons.forEach(function (s) {
+          sRow.append(tile('fs:' + s, s === opened.season ? 'active' : '', String(s), '', '', function () {
+            if (opened.season === s) return;
+            opened.season = s;
+            focusKey = 'ep:0';
+            draw();
+          }));
+        });
+      }
+      var eps = seasonEpisodes();
+      var vs = views(eps);
+      var eRow = row(Lang.t('yopt_episodes') + ' · ' + eps.length);
+      eps.forEach(function (e, i) {
+        var cls = 'yopt-ep';
+        if (pref.hash === opened.hash && pref.season === e.season && pref.episode === e.episode) cls += ' yopt-last';
+        var el = tile('ep:' + i, cls, Util.pad(e.episode), e.name, Torrents.size(e.size), function () {
+          playEpisode(i);
+        });
+        progress(el, vs[i]);
+        eRow.append(el);
+      });
+    } else {
+      var fRow = row(Lang.t('yopt_files'));
+      var view = Lampa.Timeline.view(Util.hash(movie));
+      opened.videos.forEach(function (v, i) {
+        var el = tile('file:' + i, 'yopt-file', v.name, Torrents.size(v.size), '', function () {
+          playFile(v);
+        });
+        if (pref.hash === opened.hash && pref.file === v.id) progress(el.addClass('yopt-last'), view);
+        fRow.append(el);
+      });
+    }
+  }
+
+  function draw() {
+    if (destroyed) return;
+    body.empty();
+    if (stage === 'files') drawFiles();
+    else drawList();
     refocus();
   }
 
   function target() {
     var el = focusKey ? body.find('[data-key="' + focusKey + '"]') : [];
-    if (!el.length) el = body.find('.yopt-tile.active');
+    if (!el.length) el = body.find('[data-key="continue"]');
+    if (!el.length) el = body.find('.yopt-tor, .yopt-ep, .yopt-file');
     if (!el.length) el = body.find('.selector');
     return el.length ? el[0] : false;
   }
@@ -846,42 +1412,41 @@ function Component(object) {
 
   this.create = function () {
     this.activity.loader(true);
-    $('body').find('style[data-yopt]').length || $('body').append($(CSS).attr('data-yopt', '1'));
+    if (!$('style[data-yopt]').length) $('body').append($(CSS).attr('data-yopt', '1'));
 
-    if (!Sources.active().length) {
-      message = Lang.t('yopt_no_sources');
+    if (!TS.base()) message = Lang.t('yopt_no_ts');
+    else if (!Sources.active().length) message = Lang.t('yopt_no_parsers');
+
+    if (message) {
+      searching = false;
       draw();
       setTimeout(show, 0);
       return this.render();
     }
 
+    if (pref.link) setTimeout(show, 0);
+
     Sources.searchAll(
       movie,
-      function (adapter, items) {
+      function (parser, list) {
         if (destroyed) return;
-        items.forEach(function (it) {
-          matches.push({ adapter: adapter, item: it });
-        });
-        if (state.match < 0) {
-          var i = Component.pickMatch(matches, pref);
-          // Wait for the remembered source if it has not answered yet.
-          if (i >= 0) selectMatch(i);
-          else draw();
-        } else {
-          draw();
-        }
+        Torrents.merge(
+          all,
+          list.filter(function (t) {
+            return Torrents.relevant(movie, t);
+          })
+        );
+        if (stage === 'list') draw();
+        if (all.length) show();
       },
       function () {
         if (destroyed) return;
-        if (!matches.length) {
-          message = Lang.t('yopt_nothing');
-          draw();
-          show();
-        } else if (state.match < 0) {
-          selectMatch(0);
-        }
+        searching = false;
+        if (stage === 'list') draw();
+        show();
       }
     );
+    draw();
     return this.render();
   };
 
@@ -892,10 +1457,9 @@ function Component(object) {
         if (redraw) {
           redraw = false;
           pref = Prefs.get(prefKey) || {};
-          var keep = started;
           started = false;
           draw();
-          started = keep;
+          started = true;
         }
         Lampa.Controller.collectionSet(scroll.render());
         Lampa.Controller.collectionFocus(target(), scroll.render());
@@ -924,7 +1488,16 @@ function Component(object) {
   };
 
   this.back = function () {
-    Lampa.Activity.backward();
+    if (stage === 'files') {
+      token++;
+      stage = 'list';
+      opened = null;
+      message = '';
+      focusKey = listFocus;
+      draw();
+    } else {
+      Lampa.Activity.backward();
+    }
   };
 
   this.pause = function () {};
@@ -932,7 +1505,9 @@ function Component(object) {
 
   this.destroy = function () {
     destroyed = true;
+    token++;
     Sources.abort();
+    TS.abort();
     scroll.destroy();
     body.remove();
   };
@@ -940,33 +1515,8 @@ function Component(object) {
 
 // ---------- pure choices, unit-tested ----------
 
-// Remembered source and item first, then the first one found.
-// Returns -1 while the remembered source may still answer.
-Component.pickMatch = function (matches, pref) {
-  if (!matches.length) return -1;
-  if (!pref || !pref.source) return 0;
-  for (var i = 0; i < matches.length; i++) {
-    if (matches[i].adapter.id === pref.source && matches[i].item.id === pref.item) return i;
-  }
-  return -1;
-};
-
-Component.pickVoice = function (voices, remembered) {
-  if (!voices || !voices.length) return null;
-  for (var i = 0; i < voices.length; i++) if (voices[i].id === remembered) return remembered;
-  return voices[0].id;
-};
-
-Component.pickSeason = function (seasons, remembered) {
-  if (!seasons.length) return -1;
-  for (var i = 0; i < seasons.length; i++) if (seasons[i].number === remembered) return i;
-  // Skip "Specials" (season 0) when there is a real season.
-  for (var j = 0; j < seasons.length; j++) if (seasons[j].number > 0) return j;
-  return 0;
-};
-
-// The episode to put focus on: the last one watched, or the next one if it
-// was watched to the end; else the first not finished.
+// The episode to focus: the last one watched, or the next one if it was
+// watched to the end; else the first not finished.
 Component.pickEpisode = function (episodes, pref, views) {
   if (!episodes.length) return -1;
   for (var i = 0; i < episodes.length; i++) {
@@ -980,30 +1530,19 @@ Component.pickEpisode = function (episodes, pref, views) {
   return 0;
 };
 
-// Builds the player playlist; episodes whose link failed are left out.
-Component.playlist = function (movie, episodes, results) {
-  var byIndex = {};
-  results.forEach(function (r) {
-    if (!r.error && r.value && r.value.url) byIndex[r.index] = r.value;
-  });
-  var list = [];
-  episodes.forEach(function (e, i) {
-    var s = byIndex[i];
-    if (!s) return;
-    list.push({
-      index: i,
-      title: 'S' + Util.pad(e.season) + 'E' + Util.pad(e.episode) + (e.title ? ' · ' + e.title : ''),
-      url: s.url,
-      quality: s.quality,
-      subtitles: s.subtitles,
+// One season as a player playlist; the next episode starts by itself.
+Component.playlist = function (movie, hash, episodes) {
+  return episodes.map(function (e) {
+    return {
+      title: 'S' + Util.pad(e.season) + 'E' + Util.pad(e.episode) + ' · ' + (movie.title || movie.name || ''),
+      url: TS.stream(hash, e),
       timeline: Lampa.Timeline.view(Util.hash(movie, e.season, e.episode))
-    });
+    };
   });
-  return list;
 };
 
 // ---- main.js ----
-var VERSION = '0.1.0';
+var VERSION = '0.2.0';
 
 var ICON =
   '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24">' +
@@ -1040,13 +1579,15 @@ function start() {
 
   Lang.init();
   Settings.init();
-  Sources.register(new Jellyfin());
+  Sources.register(new LampaParser());
+  Sources.register(new Jackett());
+  Sources.register(new Prowlarr());
   Lampa.Component.add('yopt', Component);
   Lampa.Manifest.plugins = {
     type: 'video',
     version: VERSION,
     name: 'YOPT',
-    description: 'Online playback straight from the sources, no proxy',
+    description: 'Torrents as tiles: voice, quality, season, episode. Plays through TorrServer',
     component: 'yopt'
   };
   Lampa.Listener.follow('full', function (e) {
@@ -1060,7 +1601,10 @@ window.YOPT = {
   Sources: Sources,
   Util: Util,
   Prefs: Prefs,
-  Jellyfin: Jellyfin,
+  Release: Release,
+  Files: Files,
+  Torrents: Torrents,
+  TS: TS,
   Component: Component
 };
 

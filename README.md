@@ -1,66 +1,79 @@
 # YOPT — Lampa plugin
 
-Watch online from Lampa with the video going straight from the source to the player.
-There is no server and no proxy: the plugin runs inside Lampa, sends every request itself
-and hands the direct link to `Lampa.Player`. The only CPU it uses is the client's.
+Torrents in Lampa the way Zona shows them: search several sources at once, then pick the
+voice, quality, season and episode from tiles instead of long lists.
+
+There is no server of its own and no proxy. The plugin runs inside Lampa and sends every
+request itself: search goes to your torrent parsers, playback goes through the TorrServer
+you already use with Lampa, and the player reads the stream straight from TorrServer.
 
 ## Install
 
-In Lampa: **Settings → Extensions → Add plugin**, then enter the URL of `dist/yopt.js`, for example:
+In Lampa: **Settings → Extensions → Add plugin**, then enter:
 
 ```
 https://cdn.jsdelivr.net/gh/insigmo/yopt@master/dist/yopt.js
 ```
 
-Then open **Settings → YOPT** and fill in the source settings.
+What it needs:
+
+- **TorrServer**, set in Lampa's own settings (Settings → TorrServer). Both addresses and the
+  login are picked up. A separate address can be set in Settings → YOPT.
+- **At least one torrent source**:
+  - the parser already set up in Lampa (Settings → Parser: Jackett, Prowlarr…), on by default;
+  - and/or your own Jackett or Prowlarr in Settings → YOPT.
 
 ## How it works
 
 1. A **Watch** button is added to every movie and series card.
-2. All enabled sources are searched in parallel, by TMDB id first and then by title and year.
-   Each source has a timeout (8 s by default), so a slow one never blocks the others.
-3. Results are shown as tiles, not lists: a row of sources, a row of voices (when a
-   source has more than one), a row of seasons, then a grid of episodes.
-   A movie gets a single **Play** tile.
-4. The plugin remembers the source, voice and season per title. Next time **Watch**
-   lands straight on the episode to continue: the last one, or the next one if it was
-   finished.
-5. Progress uses Lampa's own timeline keys, so the marks match Lampa's native ones.
-   A whole season goes to the player as a playlist, so the next episode starts by itself.
+2. All sources are searched in parallel, by the original and the localized title (plus the
+   year for movies). Results show up as soon as each source answers; a slow source never
+   blocks the others. Releases for other titles or other years are dropped.
+3. Release names are read for quality (4K/1080p/720p/SD, HDR, WEB-DL, BDRip…), voices
+   (LostFilm, HDRezka, Кубик в Кубе, Дубляж, MVO… and rutracker codes D/P/A) and seasons
+   (`S01-04`, `Сезон: 1-4`, `2 сезон`…).
+4. The screen is made of tiles:
+   - **Continue**: one press plays the episode you stopped at;
+   - **Voice**, **Quality**, **Season** filter rows, each with an **All** tile and counts;
+   - a grid of **releases**, sorted by seeders, with tracker, size and seeders on each tile.
+5. Opening a release adds it to TorrServer and reads its file list. A series becomes a grid
+   of **episode** tiles (season row on top when the release holds several), with Lampa's
+   progress bar on each. A movie with one file plays at once; several files show as tiles.
+6. A season goes to the player as a playlist, so the next episode starts by itself.
+7. Per title the plugin remembers the voice, quality, release and episode. Progress uses
+   Lampa's own timeline keys, so the marks match Lampa's native ones.
 
-## Sources
+## Network limits without a server
 
-| Source   | Settings          | Notes |
-|----------|-------------------|-------|
-| Jellyfin | server URL, token | Direct play (`static=true`): the server never transcodes. Dubs are audio tracks inside the file, switched in the player. Only external text subtitles are added; embedded ones are read by the player. |
+Every request comes from the device, so each service must accept it:
 
-Adding a source means adding one file under `src/` that implements the contract described
-at the top of `src/sources.js` (`search`, `info`, `episodes`, `stream`), then registering it
-in `src/main.js`.
-
-### Network limits without a server
-
-Every request comes from the device, so the source has to allow it:
-
-- **Android app**: works with any source the device can reach.
-- **Browser, Tizen, webOS**: the source must send CORS headers, and an `https` Lampa
-  cannot call an `http` source (mixed content).
-
-### Jellyfin token
-
-The token is kept in Lampa's local storage and ends up in stream URLs, because a player
-cannot send headers. Use the token of a dedicated non-admin user, not an admin API key.
+- **Android app**: works with anything the device can reach.
+- **Browser, Tizen, webOS**: Jackett/Prowlarr/TorrServer must send CORS headers, and an
+  `https` Lampa cannot call an `http` address (mixed content).
 
 ## Develop
 
 ```
-npm test        # builds dist/yopt.js and runs the tests
+npm install
+npm test        # builds dist/yopt.js, runs unit tests and a jsdom UI test
 npm run build   # build only
 ```
 
 Source lives in `src/`. The build joins it into one ES5 file and fails on ES2015+ syntax,
 because Lampa runs on old TV browsers. Commit `dist/yopt.js` together with the source, since
 users install it from the repository.
+
+| File | Role |
+|------|------|
+| `src/release.js` | reads release names: quality, voices, seasons, years |
+| `src/torrents.js` | one result shape for all parsers, relevance, filters, facets |
+| `src/sources.js` | parsers: Lampa's parser, Jackett, Prowlarr |
+| `src/torrserver.js` | TorrServer: add, file list, stream links |
+| `src/files.js` | finds season and episode numbers in file names |
+| `src/component.js` | the tile screen |
+
+A new parser implements `search(movie, cb)` returning `Torrents.normalize(...)` results
+(contract at the top of `src/sources.js`) and is registered in `src/main.js`.
 
 ## License
 

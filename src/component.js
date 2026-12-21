@@ -1,27 +1,35 @@
-// The "Online" screen: tiles, not lists. Rows of source, voice and season
-// tiles, then a grid of episode tiles (or one Play tile for a movie).
+// The torrent screen, built from tiles:
+//   list stage:  Continue, Voice, Quality, Season filter rows, then a grid of releases;
+//   files stage: the opened release, its seasons, then a grid of episodes (or files).
 // Lampa's Navigator moves focus across tiles by geometry, so the grid works
-// with a TV remote out of the box.
+// with a TV remote as is.
 var CSS =
   '<style>' +
   '.yopt{padding:0 1.5em 3em}' +
   '.yopt-row__title{font-size:1.05em;opacity:.55;margin:1.3em 0 .5em .1em}' +
   '.yopt-tiles{display:flex;flex-wrap:wrap;margin:0 -.4em}' +
   '.yopt-tile{position:relative;overflow:hidden;margin:.4em;padding:.8em 1.2em;border-radius:.7em;' +
-  'background:rgba(255,255,255,.08);min-width:7em;box-sizing:border-box}' +
+  'background:rgba(255,255,255,.08);min-width:6em;box-sizing:border-box}' +
   '.yopt-tile.active{background:rgba(255,255,255,.24)}' +
   '.yopt-tile.focus{background:#fff;color:#000}' +
   '.yopt-tile__name{font-size:1.2em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-  '.yopt-tile__sub{font-size:.85em;opacity:.7;margin-top:.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-  '.yopt-ep{width:12.5em;min-height:6.5em}' +
+  '.yopt-tile__sub{font-size:.85em;opacity:.75;margin-top:.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+  '.yopt-tile__meta{font-size:.8em;opacity:.6;margin-top:.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+  '.yopt-tor{width:21em}' +
+  '.yopt-tor .yopt-tile__name{font-size:1.1em}' +
+  '.yopt-ep{width:12.5em;min-height:6.2em}' +
   '.yopt-ep .yopt-tile__name{font-size:2em;font-weight:700}' +
-  '.yopt-ep.watched{opacity:.5}.yopt-ep.watched.focus{opacity:1}' +
-  '.yopt-ep.last:after{content:"";position:absolute;top:.6em;right:.6em;width:.6em;height:.6em;border-radius:50%;background:#e33}' +
+  '.yopt-file{width:21em}' +
+  '.yopt-watched{opacity:.5}.yopt-watched.focus{opacity:1}' +
+  '.yopt-last:after{content:"";position:absolute;top:.6em;right:.6em;width:.6em;height:.6em;border-radius:50%;background:#e33}' +
   '.yopt-bar{position:absolute;left:0;bottom:0;height:.28em;background:#e33}' +
-  '.yopt-play{min-width:16em;text-align:center}' +
-  '.yopt-play .yopt-tile__name{font-size:1.5em}' +
+  '.yopt-play{min-width:16em}' +
+  '.yopt-play .yopt-tile__name{font-size:1.4em}' +
   '.yopt-msg{padding:2em .2em;opacity:.7;font-size:1.2em}' +
   '</style>';
+
+var MAX_TILES = 80;
+var MAX_VOICES = 14;
 
 function Component(object) {
   var self = this;
@@ -33,76 +41,39 @@ function Component(object) {
   var scroll = new Lampa.Scroll({ mask: true, over: true, step: 250 });
   var body = $('<div class="yopt"></div>');
 
-  var matches = []; // [{adapter, item}]
-  var state = { match: -1, voice: null, season: -1 };
-  var info = null; // {voices, seasons} of the selected match
-  var episodes = null;
-  var message = Lang.t('yopt_searching');
+  var all = []; // relevant torrents, in arrival order (indexes are stable)
+  var searching = true;
+  var filter = { voice: pref.voice || '', quality: pref.quality || '', season: series ? pref.season || 0 : 0 };
+  var stage = 'list';
+  var opened = null; // {torrent, hash, videos, seasons, season}
+  var message = '';
   var focusKey = null;
+  var listFocus = null;
   var started = false;
   var shown = false;
   var destroyed = false;
   var redraw = false;
-  var token = 0; // bumps on every selection, drops stale answers
+  var token = 0;
 
   scroll.body().append(body);
 
-  // ---------- data ----------
+  // ---------- helpers ----------
 
-  function selectMatch(index) {
-    state.match = index;
-    state.voice = null;
-    state.season = -1;
-    info = null;
-    episodes = null;
-    message = Lang.t('yopt_loading');
-    draw();
-    var m = matches[index];
-    var my = ++token;
-    m.adapter.info(m.item, function (err, data) {
-      if (destroyed || my !== token) return;
-      if (err) return fail(err);
-      info = data || { voices: [], seasons: [] };
-      var voices = info.voices || [];
-      state.voice = Component.pickVoice(voices, pref.voice);
-      if (series) {
-        state.season = Component.pickSeason(info.seasons || [], pref.season);
-        if (state.season < 0) {
-          message = Lang.t('yopt_nothing');
-          return draw();
-        }
-        loadEpisodes();
-      } else {
-        message = '';
-        focusKey = focusKey || 'play';
-        draw();
-        show();
-      }
+  function views(list) {
+    return list.map(function (f) {
+      return Lampa.Timeline.view(Util.hash(movie, f.season, f.episode));
     });
   }
 
-  function loadEpisodes() {
-    var m = matches[state.match];
-    var season = info.seasons[state.season];
-    episodes = null;
-    message = Lang.t('yopt_loading');
-    draw();
-    var my = ++token;
-    m.adapter.episodes(m.item, season, state.voice, function (err, list) {
-      if (destroyed || my !== token) return;
-      if (err) return fail(err);
-      episodes = list || [];
-      message = episodes.length ? '' : Lang.t('yopt_nothing');
-      if (!focusKey || focusKey.indexOf('ep:') !== 0) {
-        var views = episodes.map(function (e) {
-          return Lampa.Timeline.view(Util.hash(movie, e.season, e.episode));
-        });
-        var i = Component.pickEpisode(episodes, pref, views);
-        if (i >= 0) focusKey = 'ep:' + i;
-      }
-      draw();
-      show();
+  function seasonEpisodes() {
+    return opened.videos.filter(function (v) {
+      return v.season === opened.season;
     });
+  }
+
+  function remember(patch) {
+    Prefs.set(prefKey, patch);
+    pref = Prefs.get(prefKey) || {};
   }
 
   function fail(err) {
@@ -111,83 +82,113 @@ function Component(object) {
     show();
   }
 
-  function remember(extra) {
-    var m = matches[state.match];
-    var patch = {
-      source: m.adapter.id,
-      item: m.item.id,
-      voice: state.voice,
-      season: info && info.seasons[state.season] ? info.seasons[state.season].number : null
-    };
-    for (var k in extra) if (extra.hasOwnProperty(k)) patch[k] = extra[k];
-    Prefs.set(prefKey, patch);
-    pref = Prefs.get(prefKey) || {};
+  // Filter values the current results cannot satisfy count as "All".
+  function effective(f) {
+    var eff = { voice: filter.voice, quality: filter.quality, season: filter.season };
+    if (searching) return eff;
+    var hasVoice = f.voices.some(function (v) {
+      return v.key === eff.voice;
+    });
+    if (!hasVoice) eff.voice = '';
+    if (f.qualities.indexOf(eff.quality) < 0) eff.quality = '';
+    if (f.seasons.indexOf(eff.season) < 0) eff.season = 0;
+    return eff;
   }
 
-  // ---------- play ----------
+  // ---------- open & play ----------
 
-  function title() {
-    return movie.title || movie.name || '';
-  }
+  function openTorrent(t, resume) {
+    listFocus = focusKey;
+    stage = 'files';
+    opened = { torrent: t, hash: '', videos: null, seasons: [], season: 0 };
+    message = Lang.t('yopt_connecting');
+    focusKey = 'back';
+    draw();
+    show();
 
-  function playMovie() {
-    var m = matches[state.match];
-    self.activity.loader(true);
-    m.adapter.stream(m.item, null, state.voice, function (err, s) {
-      self.activity.loader(false);
-      if (destroyed) return;
-      if (err || !s || !s.url) return Lampa.Noty.show(Lang.t('yopt_error'));
-      var element = {
-        title: title(),
-        url: s.url,
-        quality: s.quality,
-        subtitles: s.subtitles,
-        timeline: Lampa.Timeline.view(Util.hash(movie))
-      };
-      remember({});
-      redraw = true;
-      Lampa.Player.play(element);
-      Lampa.Player.playlist([element]);
+    var my = ++token;
+    function stale() {
+      return destroyed || my !== token;
+    }
+
+    TS.add(t, movie, function (err, hash) {
+      if (stale()) return;
+      if (err) return fail(err);
+      opened.hash = hash;
+
+      TS.files(hash, 60000, stale, function (err, stats) {
+        if (stale()) return;
+        if (err) return fail(err);
+
+        var single = t.rel && t.rel.seasons.length === 1 ? t.rel.seasons[0] : 0;
+        var vids = Files.videos(stats, single);
+        if (!vids.length) {
+          message = Lang.t('yopt_no_video');
+          return draw();
+        }
+        opened.videos = vids;
+        opened.seasons = Files.seasons(vids);
+        message = '';
+        var prev = pref.hash === hash ? pref : {};
+
+        if (series) {
+          var s = opened.seasons[0];
+          if (prev.season && opened.seasons.indexOf(prev.season) >= 0) s = prev.season;
+          else if (filter.season && opened.seasons.indexOf(filter.season) >= 0) s = filter.season;
+          opened.season = s;
+          var eps = seasonEpisodes();
+          var i = Component.pickEpisode(eps, prev, views(eps));
+          focusKey = 'ep:' + i;
+          remember({ hash: hash, link: t.magnet || t.link, title: t.title, season: s });
+          draw();
+          if (resume) playEpisode(i);
+        } else {
+          var pick = Files.largest(vids);
+          for (var k = 0; k < vids.length; k++) if (prev.file === vids[k].id) pick = vids[k];
+          focusKey = 'file:' + vids.indexOf(pick);
+          remember({ hash: hash, link: t.magnet || t.link, title: t.title });
+          draw();
+          if (resume || vids.length === 1) playFile(pick);
+        }
+      });
     });
   }
 
   function playEpisode(index) {
-    var m = matches[state.match];
-    var list = episodes.slice();
-    self.activity.loader(true);
-    Util.parallel(
-      list.map(function (e) {
-        return function (cb) {
-          m.adapter.stream(m.item, e, state.voice, cb);
-        };
-      }),
-      Settings.timeout(),
-      null,
-      function (results) {
-        self.activity.loader(false);
-        if (destroyed) return;
-        var playlist = Component.playlist(movie, list, results);
-        var first = null;
-        for (var i = 0; i < playlist.length; i++) if (playlist[i].index === index) first = playlist[i];
-        if (!first) return Lampa.Noty.show(Lang.t('yopt_error'));
-        remember({ episode: list[index].episode });
-        redraw = true;
-        Lampa.Player.play(first);
-        Lampa.Player.playlist(playlist);
-      }
-    );
+    var list = Component.playlist(movie, opened.hash, seasonEpisodes());
+    if (!list[index]) return;
+    var e = seasonEpisodes()[index];
+    remember({ season: e.season, episode: e.episode });
+    redraw = true;
+    Lampa.Player.play(list[index]);
+    Lampa.Player.playlist(list);
+  }
+
+  function playFile(f) {
+    var element = {
+      title: movie.title || movie.name || f.name,
+      url: TS.stream(opened.hash, f),
+      timeline: Lampa.Timeline.view(Util.hash(movie))
+    };
+    remember({ file: f.id });
+    redraw = true;
+    Lampa.Player.play(element);
+    Lampa.Player.playlist([element]);
   }
 
   // ---------- view ----------
 
-  function tile(key, cls, name, sub, onEnter) {
+  function tile(key, cls, name, sub, meta, onEnter) {
     var el = $(
-      '<div class="yopt-tile selector ' + cls + '"><div class="yopt-tile__name"></div><div class="yopt-tile__sub"></div></div>'
+      '<div class="yopt-tile selector ' + cls + '"><div class="yopt-tile__name"></div>' +
+        '<div class="yopt-tile__sub"></div><div class="yopt-tile__meta"></div></div>'
     );
     el.attr('data-key', key);
     el.find('.yopt-tile__name').text(name);
     if (sub) el.find('.yopt-tile__sub').text(sub);
     else el.find('.yopt-tile__sub').remove();
+    if (meta) el.find('.yopt-tile__meta').text(meta);
+    else el.find('.yopt-tile__meta').remove();
     el.on('hover:focus', function () {
       focusKey = key;
       scroll.update(el, true);
@@ -203,84 +204,166 @@ function Component(object) {
     return r.find('.yopt-tiles');
   }
 
-  function draw() {
-    if (destroyed) return;
-    body.empty();
+  function progress(el, view) {
+    if (view && view.percent > 0) el.append($('<div class="yopt-bar"></div>').css('width', view.percent + '%'));
+    if (view && view.percent >= 90) el.addClass('yopt-watched');
+  }
 
-    if (matches.length) {
-      var srcRow = row(Lang.t('yopt_source'));
-      matches.forEach(function (m, i) {
-        var sub = m.item.title + (m.item.year ? ' (' + m.item.year + ')' : '');
-        srcRow.append(
-          tile('src:' + i, i === state.match ? 'active' : '', m.adapter.name, sub, function () {
-            if (state.match !== i) selectMatch(i);
-          })
-        );
-      });
+  function setFilter(name, value) {
+    filter[name] = value;
+    // Voice and quality are remembered per title; the season filter is not,
+    // since pref.season tracks the episode being watched.
+    if (name !== 'season') {
+      var patch = {};
+      patch[name] = value;
+      remember(patch);
     }
+    focusKey = null;
+    draw();
+  }
 
-    var voices = (info && info.voices) || [];
-    if (voices.length > 1) {
-      var vRow = row(Lang.t('yopt_voice'));
-      voices.forEach(function (v) {
-        vRow.append(
-          tile('voice:' + v.id, v.id === state.voice ? 'active' : '', v.title, '', function () {
-            if (state.voice === v.id) return;
-            state.voice = v.id;
-            remember({});
-            if (series) loadEpisodes();
-            else draw();
-          })
-        );
-      });
-    }
-
-    var seasons = (info && info.seasons) || [];
-    if (series && seasons.length) {
-      var sRow = row(Lang.t('yopt_season'));
-      seasons.forEach(function (s, i) {
-        sRow.append(
-          tile('season:' + i, i === state.season ? 'active' : '', String(s.number), s.title, function () {
-            if (state.season === i) return;
-            state.season = i;
-            focusKey = null;
-            remember({});
-            loadEpisodes();
-          })
-        );
-      });
+  function drawList() {
+    if (pref.link) {
+      var label = series && pref.episode ? 'S' + Util.pad(pref.season || 1) + 'E' + Util.pad(pref.episode) : '';
+      row(Lang.t('yopt_continue')).append(
+        tile('continue', 'yopt-play', '▶ ' + (label || Lang.t('yopt_continue')), pref.title || '', '', function () {
+          openTorrent(
+            { title: pref.title || '', magnet: pref.link, link: pref.link, hash: pref.hash, rel: Release.parse(pref.title) },
+            true
+          );
+        })
+      );
     }
 
     if (message) {
       body.append($('<div class="yopt-msg"></div>').text(message));
-    } else if (series && episodes) {
-      var eRow = row(Lang.t('yopt_episodes'));
-      episodes.forEach(function (e, i) {
-        var view = Lampa.Timeline.view(Util.hash(movie, e.season, e.episode));
-        var cls = 'yopt-ep';
-        if (view && view.percent >= 90) cls += ' watched';
-        if (pref.episode === e.episode && pref.season === e.season) cls += ' last';
-        var el = tile('ep:' + i, cls, Util.pad(e.episode), e.title || Lang.t('yopt_episode'), function () {
-          playEpisode(i);
-        });
-        if (view && view.percent > 0) el.append($('<div class="yopt-bar"></div>').css('width', view.percent + '%'));
-        eRow.append(el);
-      });
-    } else if (!series && state.match >= 0) {
-      var mview = Lampa.Timeline.view(Util.hash(movie));
-      var label = mview && mview.percent > 0 && mview.percent < 90 ? Lang.t('yopt_continue') : Lang.t('yopt_play');
-      var pRow = row(title());
-      var play = tile('play', 'yopt-play', '▶ ' + label, matches[state.match].adapter.name, playMovie);
-      if (mview && mview.percent > 0) play.append($('<div class="yopt-bar"></div>').css('width', mview.percent + '%'));
-      pRow.append(play);
+      return;
     }
 
+    var f = Torrents.facets(all);
+    var eff = effective(f);
+
+    if (f.voices.length) {
+      var vRow = row(Lang.t('yopt_voice'));
+      vRow.append(tile('v:', eff.voice ? '' : 'active', Lang.t('yopt_all'), '', '', function () {
+        setFilter('voice', '');
+      }));
+      f.voices.slice(0, MAX_VOICES).forEach(function (v) {
+        vRow.append(tile('v:' + v.key, eff.voice === v.key ? 'active' : '', v.label, String(v.count), '', function () {
+          setFilter('voice', v.key);
+        }));
+      });
+    }
+
+    if (f.qualities.length > 1) {
+      var qRow = row(Lang.t('yopt_quality'));
+      qRow.append(tile('q:', eff.quality ? '' : 'active', Lang.t('yopt_all'), '', '', function () {
+        setFilter('quality', '');
+      }));
+      f.qualities.forEach(function (q) {
+        qRow.append(tile('q:' + q, eff.quality === q ? 'active' : '', q, '', '', function () {
+          setFilter('quality', q);
+        }));
+      });
+    }
+
+    if (series && f.seasons.length) {
+      var sRow = row(Lang.t('yopt_season'));
+      sRow.append(tile('s:0', eff.season ? '' : 'active', Lang.t('yopt_all'), '', '', function () {
+        setFilter('season', 0);
+      }));
+      f.seasons.forEach(function (s) {
+        sRow.append(tile('s:' + s, eff.season === s ? 'active' : '', String(s), '', '', function () {
+          setFilter('season', s);
+        }));
+      });
+    }
+
+    var list = Torrents.filter(all, eff);
+    if (list.length) {
+      var tRow = row(Lang.t('yopt_releases') + ' · ' + list.length);
+      list.slice(0, MAX_TILES).forEach(function (t) {
+        var r = t.rel;
+        var name = [r.quality, r.source, r.hdr ? 'HDR' : '', Torrents.seasonsLabel(r.seasons)]
+          .filter(Boolean)
+          .join(' · ');
+        var sub = r.voices.slice(0, 3).join(', ') || t.title;
+        var meta = [t.tracker, Torrents.size(t.size), '↑' + t.seeders].filter(Boolean).join(' · ');
+        var el = tile('tor:' + all.indexOf(t), 'yopt-tor', name || t.title, sub, meta, function () {
+          openTorrent(t, false);
+        });
+        el.attr('title', t.title);
+        tRow.append(el);
+      });
+    }
+
+    if (searching) body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_searching')));
+    else if (!list.length) body.append($('<div class="yopt-msg"></div>').text(Lang.t('yopt_nothing')));
+  }
+
+  function drawFiles() {
+    var t = opened.torrent;
+    var meta = [t.tracker, Torrents.size(t.size)].filter(Boolean).join(' · ');
+    row(Lang.t('yopt_release')).append(
+      tile('back', 'yopt-tor active', t.title, Lang.t('yopt_back'), meta, function () {
+        self.back();
+      })
+    );
+
+    if (message) {
+      body.append($('<div class="yopt-msg"></div>').text(message));
+      return;
+    }
+
+    if (series) {
+      if (opened.seasons.length > 1) {
+        var sRow = row(Lang.t('yopt_season'));
+        opened.seasons.forEach(function (s) {
+          sRow.append(tile('fs:' + s, s === opened.season ? 'active' : '', String(s), '', '', function () {
+            if (opened.season === s) return;
+            opened.season = s;
+            focusKey = 'ep:0';
+            draw();
+          }));
+        });
+      }
+      var eps = seasonEpisodes();
+      var vs = views(eps);
+      var eRow = row(Lang.t('yopt_episodes') + ' · ' + eps.length);
+      eps.forEach(function (e, i) {
+        var cls = 'yopt-ep';
+        if (pref.hash === opened.hash && pref.season === e.season && pref.episode === e.episode) cls += ' yopt-last';
+        var el = tile('ep:' + i, cls, Util.pad(e.episode), e.name, Torrents.size(e.size), function () {
+          playEpisode(i);
+        });
+        progress(el, vs[i]);
+        eRow.append(el);
+      });
+    } else {
+      var fRow = row(Lang.t('yopt_files'));
+      var view = Lampa.Timeline.view(Util.hash(movie));
+      opened.videos.forEach(function (v, i) {
+        var el = tile('file:' + i, 'yopt-file', v.name, Torrents.size(v.size), '', function () {
+          playFile(v);
+        });
+        if (pref.hash === opened.hash && pref.file === v.id) progress(el.addClass('yopt-last'), view);
+        fRow.append(el);
+      });
+    }
+  }
+
+  function draw() {
+    if (destroyed) return;
+    body.empty();
+    if (stage === 'files') drawFiles();
+    else drawList();
     refocus();
   }
 
   function target() {
     var el = focusKey ? body.find('[data-key="' + focusKey + '"]') : [];
-    if (!el.length) el = body.find('.yopt-tile.active');
+    if (!el.length) el = body.find('[data-key="continue"]');
+    if (!el.length) el = body.find('.yopt-tor, .yopt-ep, .yopt-file');
     if (!el.length) el = body.find('.selector');
     return el.length ? el[0] : false;
   }
@@ -304,42 +387,41 @@ function Component(object) {
 
   this.create = function () {
     this.activity.loader(true);
-    $('body').find('style[data-yopt]').length || $('body').append($(CSS).attr('data-yopt', '1'));
+    if (!$('style[data-yopt]').length) $('body').append($(CSS).attr('data-yopt', '1'));
 
-    if (!Sources.active().length) {
-      message = Lang.t('yopt_no_sources');
+    if (!TS.base()) message = Lang.t('yopt_no_ts');
+    else if (!Sources.active().length) message = Lang.t('yopt_no_parsers');
+
+    if (message) {
+      searching = false;
       draw();
       setTimeout(show, 0);
       return this.render();
     }
 
+    if (pref.link) setTimeout(show, 0);
+
     Sources.searchAll(
       movie,
-      function (adapter, items) {
+      function (parser, list) {
         if (destroyed) return;
-        items.forEach(function (it) {
-          matches.push({ adapter: adapter, item: it });
-        });
-        if (state.match < 0) {
-          var i = Component.pickMatch(matches, pref);
-          // Wait for the remembered source if it has not answered yet.
-          if (i >= 0) selectMatch(i);
-          else draw();
-        } else {
-          draw();
-        }
+        Torrents.merge(
+          all,
+          list.filter(function (t) {
+            return Torrents.relevant(movie, t);
+          })
+        );
+        if (stage === 'list') draw();
+        if (all.length) show();
       },
       function () {
         if (destroyed) return;
-        if (!matches.length) {
-          message = Lang.t('yopt_nothing');
-          draw();
-          show();
-        } else if (state.match < 0) {
-          selectMatch(0);
-        }
+        searching = false;
+        if (stage === 'list') draw();
+        show();
       }
     );
+    draw();
     return this.render();
   };
 
@@ -350,10 +432,9 @@ function Component(object) {
         if (redraw) {
           redraw = false;
           pref = Prefs.get(prefKey) || {};
-          var keep = started;
           started = false;
           draw();
-          started = keep;
+          started = true;
         }
         Lampa.Controller.collectionSet(scroll.render());
         Lampa.Controller.collectionFocus(target(), scroll.render());
@@ -382,7 +463,16 @@ function Component(object) {
   };
 
   this.back = function () {
-    Lampa.Activity.backward();
+    if (stage === 'files') {
+      token++;
+      stage = 'list';
+      opened = null;
+      message = '';
+      focusKey = listFocus;
+      draw();
+    } else {
+      Lampa.Activity.backward();
+    }
   };
 
   this.pause = function () {};
@@ -390,7 +480,9 @@ function Component(object) {
 
   this.destroy = function () {
     destroyed = true;
+    token++;
     Sources.abort();
+    TS.abort();
     scroll.destroy();
     body.remove();
   };
@@ -398,33 +490,8 @@ function Component(object) {
 
 // ---------- pure choices, unit-tested ----------
 
-// Remembered source and item first, then the first one found.
-// Returns -1 while the remembered source may still answer.
-Component.pickMatch = function (matches, pref) {
-  if (!matches.length) return -1;
-  if (!pref || !pref.source) return 0;
-  for (var i = 0; i < matches.length; i++) {
-    if (matches[i].adapter.id === pref.source && matches[i].item.id === pref.item) return i;
-  }
-  return -1;
-};
-
-Component.pickVoice = function (voices, remembered) {
-  if (!voices || !voices.length) return null;
-  for (var i = 0; i < voices.length; i++) if (voices[i].id === remembered) return remembered;
-  return voices[0].id;
-};
-
-Component.pickSeason = function (seasons, remembered) {
-  if (!seasons.length) return -1;
-  for (var i = 0; i < seasons.length; i++) if (seasons[i].number === remembered) return i;
-  // Skip "Specials" (season 0) when there is a real season.
-  for (var j = 0; j < seasons.length; j++) if (seasons[j].number > 0) return j;
-  return 0;
-};
-
-// The episode to put focus on: the last one watched, or the next one if it
-// was watched to the end; else the first not finished.
+// The episode to focus: the last one watched, or the next one if it was
+// watched to the end; else the first not finished.
 Component.pickEpisode = function (episodes, pref, views) {
   if (!episodes.length) return -1;
   for (var i = 0; i < episodes.length; i++) {
@@ -438,24 +505,13 @@ Component.pickEpisode = function (episodes, pref, views) {
   return 0;
 };
 
-// Builds the player playlist; episodes whose link failed are left out.
-Component.playlist = function (movie, episodes, results) {
-  var byIndex = {};
-  results.forEach(function (r) {
-    if (!r.error && r.value && r.value.url) byIndex[r.index] = r.value;
-  });
-  var list = [];
-  episodes.forEach(function (e, i) {
-    var s = byIndex[i];
-    if (!s) return;
-    list.push({
-      index: i,
-      title: 'S' + Util.pad(e.season) + 'E' + Util.pad(e.episode) + (e.title ? ' · ' + e.title : ''),
-      url: s.url,
-      quality: s.quality,
-      subtitles: s.subtitles,
+// One season as a player playlist; the next episode starts by itself.
+Component.playlist = function (movie, hash, episodes) {
+  return episodes.map(function (e) {
+    return {
+      title: 'S' + Util.pad(e.season) + 'E' + Util.pad(e.episode) + ' · ' + (movie.title || movie.name || ''),
+      url: TS.stream(hash, e),
       timeline: Lampa.Timeline.view(Util.hash(movie, e.season, e.episode))
-    });
+    };
   });
-  return list;
 };

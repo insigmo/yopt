@@ -7,21 +7,19 @@ import vm from 'node:vm';
 
 const bundle = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'yopt.js'), 'utf8');
 
-// routes: (url, params) => {status, body} | body
-export function load({ storage = {}, routes = () => ({ status: 404 }), appready = false } = {}) {
+// routes: (url, params, body) => {status, body} | body
+export function load({ storage = {}, routes = () => ({ status: 404 }), appready = false, parser = null, lampa = {}, globals = {} } = {}) {
   const calls = { requests: [], components: {}, manifests: [], follows: {}, settings: [] };
   const store = { ...storage };
 
   class Reguest {
-    constructor() {
-      this.pending = new Set();
-    }
     timeout(ms) {
       this.ms = ms;
     }
     silent(url, ok, err, post, params) {
-      calls.requests.push({ url, params });
-      const r = routes(url, params);
+      const body = post ? JSON.parse(post) : null;
+      calls.requests.push({ url, params, body });
+      const r = routes(url, params, body);
       const res = r && typeof r === 'object' && 'status' in r ? r : { status: 200, body: r };
       queueMicrotask(() => (res.status === 200 ? ok(res.body) : err({ status: res.status })));
     }
@@ -46,12 +44,17 @@ export function load({ storage = {}, routes = () => ({ status: 404 }), appready 
       addParam: (p) => calls.settings.push(p)
     }
   };
+  if (parser) Lampa.Parser = { get: parser };
+  Object.assign(Lampa, lampa);
   Object.defineProperty((Lampa.Manifest = {}), 'plugins', {
     set: (m) => calls.manifests.push(m)
   });
 
   const window = { Lampa, appready };
-  const ctx = vm.createContext({ window, Lampa, setTimeout, clearTimeout, JSON, Date, Math });
+  const ctx = vm.createContext({ window, Lampa, setTimeout, clearTimeout, btoa, JSON, Date, Math, ...globals });
   vm.runInContext(bundle, ctx);
   return { Y: window.YOPT, Lampa, window, calls, store };
 }
+
+export const plain = (v) => JSON.parse(JSON.stringify(v));
+export const call = (fn) => new Promise((res) => fn((err, value) => res({ err, value })));

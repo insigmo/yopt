@@ -1,11 +1,15 @@
 {
   "name": "yopt",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Lampa plugin: online playback straight from the sources, no server, no proxy",
+  "description": "Lampa plugin: torrents as tiles (voice, quality, season, episode), played through TorrServer, no server of its own",
   "license": "GPL-3.0",
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node scripts/build.mjs && node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "jquery": "^4.1.0",
+    "jsdom": "^31.3.0"
   }
 }

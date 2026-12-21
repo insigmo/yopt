@@ -1,35 +1,56 @@
 // Interface strings. Lampa picks the language from its own settings.
 var STRINGS = {
   yopt_watch: { ru: 'Смотреть', uk: 'Дивитися', en: 'Watch' },
-  yopt_title: { ru: 'Онлайн', uk: 'Онлайн', en: 'Online' },
-  yopt_source: { ru: 'Источник', uk: 'Джерело', en: 'Source' },
-  yopt_voice: { ru: 'Озвучка', uk: 'Озвучення', en: 'Voice' },
-  yopt_season: { ru: 'Сезон', uk: 'Сезон', en: 'Season' },
-  yopt_episodes: { ru: 'Серии', uk: 'Серії', en: 'Episodes' },
-  yopt_episode: { ru: 'Серия', uk: 'Серія', en: 'Episode' },
-  yopt_play: { ru: 'Смотреть', uk: 'Дивитися', en: 'Play' },
+  yopt_title: { ru: 'Торренты', uk: 'Торренти', en: 'Torrents' },
   yopt_continue: { ru: 'Продолжить', uk: 'Продовжити', en: 'Continue' },
-  yopt_searching: { ru: 'Ищу в источниках…', uk: 'Шукаю в джерелах…', en: 'Searching sources…' },
+  yopt_voice: { ru: 'Озвучка', uk: 'Озвучення', en: 'Voice' },
+  yopt_quality: { ru: 'Качество', uk: 'Якість', en: 'Quality' },
+  yopt_season: { ru: 'Сезон', uk: 'Сезон', en: 'Season' },
+  yopt_all: { ru: 'Все', uk: 'Усі', en: 'All' },
+  yopt_releases: { ru: 'Раздачи', uk: 'Роздачі', en: 'Releases' },
+  yopt_release: { ru: 'Раздача', uk: 'Роздача', en: 'Release' },
+  yopt_back: { ru: '← к раздачам', uk: '← до роздач', en: '← back to releases' },
+  yopt_episodes: { ru: 'Серии', uk: 'Серії', en: 'Episodes' },
+  yopt_files: { ru: 'Файлы', uk: 'Файли', en: 'Files' },
+  yopt_searching: { ru: 'Ищу раздачи…', uk: 'Шукаю роздачі…', en: 'Searching…' },
+  yopt_connecting: {
+    ru: 'Подключаюсь к раздаче…',
+    uk: 'Підключаюся до роздачі…',
+    en: 'Connecting to the torrent…'
+  },
   yopt_nothing: { ru: 'Ничего не найдено', uk: 'Нічого не знайдено', en: 'Nothing found' },
-  yopt_no_sources: {
-    ru: 'Нет включённых источников. Настройки → YOPT',
-    uk: 'Немає увімкнених джерел. Налаштування → YOPT',
-    en: 'No sources enabled. Settings → YOPT'
+  yopt_no_video: { ru: 'В раздаче нет видео', uk: 'У роздачі немає відео', en: 'No video in this torrent' },
+  yopt_no_parsers: {
+    ru: 'Нет источника раздач. Включите парсер в настройках Lampa или укажите Jackett/Prowlarr в Настройки → YOPT',
+    uk: 'Немає джерела роздач. Увімкніть парсер у налаштуваннях Lampa або вкажіть Jackett/Prowlarr у Налаштування → YOPT',
+    en: 'No torrent source. Enable the parser in Lampa settings or set Jackett/Prowlarr in Settings → YOPT'
   },
-  yopt_error: { ru: 'Ошибка источника', uk: 'Помилка джерела', en: 'Source error' },
-  yopt_loading: { ru: 'Загрузка…', uk: 'Завантаження…', en: 'Loading…' },
+  yopt_no_ts: {
+    ru: 'Не указан TorrServer. Настройки Lampa → TorrServer',
+    uk: 'Не вказано TorrServer. Налаштування Lampa → TorrServer',
+    en: 'TorrServer is not set. Lampa settings → TorrServer'
+  },
+  yopt_error: { ru: 'Ошибка', uk: 'Помилка', en: 'Error' },
   yopt_timeout: { ru: 'Таймаут запросов', uk: 'Таймаут запитів', en: 'Request timeout' },
-  yopt_jf_url: { ru: 'Jellyfin: адрес сервера', uk: 'Jellyfin: адреса сервера', en: 'Jellyfin: server URL' },
-  yopt_jf_url_descr: {
-    ru: 'Например https://jf.example.com. Нужен открытый CORS для браузера, Tizen и webOS',
-    uk: 'Наприклад https://jf.example.com. Потрібен відкритий CORS для браузера, Tizen і webOS',
-    en: 'E.g. https://jf.example.com. Browser, Tizen and webOS need CORS enabled'
+  yopt_lampa_parser: {
+    ru: 'Искать парсером Lampa',
+    uk: 'Шукати парсером Lampa',
+    en: 'Search with the Lampa parser'
   },
-  yopt_jf_token: { ru: 'Jellyfin: токен', uk: 'Jellyfin: токен', en: 'Jellyfin: token' },
-  yopt_jf_token_descr: {
-    ru: 'Токен отдельного пользователя без прав администратора',
-    uk: 'Токен окремого користувача без прав адміністратора',
-    en: 'Token of a dedicated non-admin user'
+  yopt_lampa_parser_descr: {
+    ru: 'Тот, что настроен в Настройки → Парсер',
+    uk: 'Той, що налаштований у Налаштування → Парсер',
+    en: 'The one set in Settings → Parser'
+  },
+  yopt_jackett_url: { ru: 'Jackett: адрес', uk: 'Jackett: адреса', en: 'Jackett: URL' },
+  yopt_jackett_key: { ru: 'Jackett: API-ключ', uk: 'Jackett: API-ключ', en: 'Jackett: API key' },
+  yopt_prowlarr_url: { ru: 'Prowlarr: адрес', uk: 'Prowlarr: адреса', en: 'Prowlarr: URL' },
+  yopt_prowlarr_key: { ru: 'Prowlarr: API-ключ', uk: 'Prowlarr: API-ключ', en: 'Prowlarr: API key' },
+  yopt_ts_url: { ru: 'TorrServer: свой адрес', uk: 'TorrServer: своя адреса', en: 'TorrServer: own URL' },
+  yopt_ts_url_descr: {
+    ru: 'Пусто — берётся из настроек Lampa',
+    uk: 'Порожньо — береться з налаштувань Lampa',
+    en: 'Empty: taken from Lampa settings'
   }
 };
 

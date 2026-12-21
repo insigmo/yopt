@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const order = ['lang', 'util', 'prefs', 'settings', 'sources', 'jellyfin', 'component', 'main'];
+const order = ['lang', 'util', 'prefs', 'settings', 'release', 'files', 'torrents', 'sources', 'torrserver', 'component', 'main'];
 
 // Strips strings, regex-free comments and template-free code well enough to
 // catch ES2015+ tokens without false hits inside text.

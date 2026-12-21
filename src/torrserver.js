@@ -1,0 +1,99 @@
+// TorrServer client. TorrServer is the torrent engine the user already runs
+// for Lampa (on the device or in the home network); it turns a torrent into
+// an HTTP stream that the player reads directly.
+// Uses Lampa's own TorrServer settings unless YOPT has its own address.
+var TS = {
+  net: null,
+
+  base: function () {
+    var own = Lampa.Storage.get('yopt_ts_url', '');
+    if (own) return cleanUrl(own);
+    var two = Lampa.Storage.get('torrserver_use_link', 'one') === 'two';
+    return cleanUrl(Lampa.Storage.get(two ? 'torrserver_url_two' : 'torrserver_url', ''));
+  },
+
+  auth: function () {
+    if (!bool(Lampa.Storage.get('torrserver_auth', false))) return null;
+    var user = Lampa.Storage.get('torrserver_login', '');
+    if (!user) return null;
+    return { user: String(user), pass: String(Lampa.Storage.get('torrserver_password', '') || '') };
+  },
+
+  post: function (body, cb) {
+    if (!TS.net) TS.net = new Lampa.Reguest();
+    var headers = {};
+    var a = TS.auth();
+    if (a) headers.Authorization = 'Basic ' + btoa(unescape(encodeURIComponent(a.user + ':' + a.pass)));
+    TS.net.timeout(15000);
+    TS.net.silent(
+      TS.base() + '/torrents',
+      function (json) {
+        if (typeof json === 'string') {
+          try {
+            json = JSON.parse(json);
+          } catch (e) {
+            return cb(new Error('TorrServer: bad JSON'));
+          }
+        }
+        cb(null, json || {});
+      },
+      function (xhr) {
+        cb(new Error('TorrServer: HTTP ' + ((xhr && xhr.status) || 0)));
+      },
+      JSON.stringify(body),
+      { dataType: 'json', headers: headers }
+    );
+  },
+
+  add: function (torrent, movie, cb) {
+    TS.post(
+      {
+        action: 'add',
+        link: torrent.magnet || torrent.link,
+        title: '[YOPT] ' + (movie.title || movie.name || torrent.title),
+        poster: movie.poster_path ? 'https://image.tmdb.org/t/p/w300' + movie.poster_path : '',
+        save_to_db: false
+      },
+      function (err, json) {
+        if (err) return cb(err);
+        if (!json.hash) return cb(new Error('TorrServer: no hash'));
+        cb(null, String(json.hash).toLowerCase());
+      }
+    );
+  },
+
+  // Metadata comes from peers, so the file list may take a while.
+  files: function (hash, timeout, cancelled, cb) {
+    var until = Date.now() + timeout;
+    function tick() {
+      if (cancelled()) return;
+      TS.post({ action: 'get', hash: hash }, function (err, json) {
+        if (cancelled()) return;
+        var stats = !err && json && json.file_stats;
+        if (stats && stats.length) return cb(null, stats);
+        if (Date.now() >= until) return cb(err || new Error('TorrServer: no peers'));
+        setTimeout(tick, 1500);
+      });
+    }
+    tick();
+  },
+
+  stream: function (hash, file) {
+    var base = TS.base();
+    var a = TS.auth();
+    if (a) {
+      base = base.replace(
+        /^(https?:\/\/)/i,
+        '$1' + encodeURIComponent(a.user) + ':' + encodeURIComponent(a.pass) + '@'
+      );
+    }
+    return (
+      base + '/stream/' + encodeURIComponent(file.name) +
+      '?link=' + hash + '&index=' + file.id + '&play'
+    );
+  },
+
+  abort: function () {
+    if (TS.net) TS.net.clear();
+  }
+};

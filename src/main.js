@@ -1,4 +1,4 @@
-var VERSION = '0.1.0';
+var VERSION = '0.2.0';
 
 var ICON =
   '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24">' +
@@ -35,13 +35,15 @@ function start() {
 
   Lang.init();
   Settings.init();
-  Sources.register(new Jellyfin());
+  Sources.register(new LampaParser());
+  Sources.register(new Jackett());
+  Sources.register(new Prowlarr());
   Lampa.Component.add('yopt', Component);
   Lampa.Manifest.plugins = {
     type: 'video',
     version: VERSION,
     name: 'YOPT',
-    description: 'Online playback straight from the sources, no proxy',
+    description: 'Torrents as tiles: voice, quality, season, episode. Plays through TorrServer',
     component: 'yopt'
   };
   Lampa.Listener.follow('full', function (e) {
@@ -55,7 +57,10 @@ window.YOPT = {
   Sources: Sources,
   Util: Util,
   Prefs: Prefs,
-  Jellyfin: Jellyfin,
+  Release: Release,
+  Files: Files,
+  Torrents: Torrents,
+  TS: TS,
   Component: Component
 };
 
