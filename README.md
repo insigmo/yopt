@@ -11,7 +11,8 @@ playback starts from a direct link. YOPT itself knows no video site. It plays fr
 - **Source scripts**: separate `.js` files you write and host yourself. Each one registers
   a source with `YOPT.register(...)`. Template: [`examples/source-template.js`](examples/source-template.js).
   Ready-made: [`examples/sources/balancers.js`](examples/sources/balancers.js) — balancer APIs
-  set by an address template (`{kp}`, `{imdb}`, `{tmdb}`, `{title}`, `{token}`…) in Settings → YOPT.
+  set by an address template (`{kp}`, `{imdb}`, `{tmdb}`, `{title}`, `{token}`…) in Settings → YOPT;
+  the token can go in a header, and missing Kinopoisk/IMDb ids are looked up in Wikidata.
 
 The torrent version (search through TorrServer, Jackett, RuTor) is kept on the
 [`torrent`](https://github.com/insigmo/yopt/tree/torrent) branch.

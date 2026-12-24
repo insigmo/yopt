@@ -205,7 +205,7 @@
           imdb_id: vals.imdb,
           tmdb_id: vals.tmdb,
           title: vals.title,
-          token: vals.token
+          token: ctx.cfg.header ? '' : vals.token
         }).slice(1);
     }
     for (var i = 0; i < tokens.length; i++) {
@@ -214,6 +214,69 @@
     }
     return tpl.replace(/\{([a-z]+)\}/g, function (m, key) {
       return vals.hasOwnProperty(key) ? encodeURIComponent(str(vals[key])) : m;
+    });
+  }
+
+  // Заголовок с токеном: 'Authorization: Bearer {token}' или просто имя
+  // ('X-Api-Key') — тогда значением станет сам токен. Уходит только в API,
+  // страница плеера его не видит.
+  function headersOf(cfg, ctx) {
+    var out = {};
+    for (var k in cfg.headers) if (cfg.headers.hasOwnProperty(k)) out[k] = cfg.headers[k];
+    var line = clean(ctx.cfg.header);
+    if (line && ctx.cfg.token) {
+      var at = line.indexOf(':');
+      var name = at < 0 ? line : line.slice(0, at).trim();
+      var value = at < 0 ? '{token}' : line.slice(at + 1).trim();
+      if (name) out[name] = value.split('{token}').join(ctx.cfg.token);
+    }
+    return out;
+  }
+
+  // ---------------- id Кинопоиска и IMDb ----------------
+  // В карточке TMDB нет id Кинопоиска, а часто и IMDb. Берём их в Wikidata
+  // по TMDB id: P4947 — фильм, P4983 — сериал, P2603 — Кинопоиск, P345 — IMDb.
+
+  var found = {};
+
+  function needs(cfg, ctx) {
+    var tpl = cfg.request ? '' : ctx.cfg.api;
+    var any = !/\{[a-z]+\}/.test(tpl);
+    return (!ctx.ids.kp && (any || tpl.indexOf('{kp}') >= 0)) ||
+      (!ctx.ids.imdb && (any || tpl.indexOf('{imdb}') >= 0));
+  }
+
+  // Единственное значение поля; если записи расходятся — пусто.
+  function only(rows, key) {
+    var v = '';
+    for (var i = 0; i < rows.length; i++) {
+      var x = rows[i][key] ? str(rows[i][key].value) : '';
+      if (!x) continue;
+      if (v && v !== x) return '';
+      v = x;
+    }
+    return v;
+  }
+
+  function identify(cfg, ctx, done) {
+    var source = ctx.movie && ctx.movie.source;
+    var foreign = source && source !== 'tmdb' && source !== 'cub'; // id не из TMDB
+    if (!needs(cfg, ctx) || foreign || !/^\d+$/.test(ctx.ids.tmdb)) return done();
+    var key = ctx.type + ctx.ids.tmdb;
+    function use(ids) {
+      ctx.ids.kp = ctx.ids.kp || ids.kp;
+      ctx.ids.imdb = ctx.ids.imdb || ids.imdb;
+      done();
+    }
+    if (found[key]) return use(found[key]);
+    var query = 'SELECT ?kp ?imdb WHERE { ?f wdt:' + (ctx.series ? 'P4983' : 'P4947') + ' "' + ctx.ids.tmdb +
+      '" . OPTIONAL { ?f wdt:P2603 ?kp } OPTIONAL { ?f wdt:P345 ?imdb } } LIMIT 10';
+    var url = 'https://query.wikidata.org/sparql' + qs({ format: 'json', query: query });
+    ctx.get(url, { timeout: Math.min(ctx.timeout || 5000, 5000) }, function (err, data) {
+      var rows = !err && data && data.results && data.results.bindings;
+      if (!rows) return done(); // Wikidata молчит — ищем с тем, что есть
+      found[key] = { kp: only(rows, 'kp'), imdb: only(rows, 'imdb') };
+      use(found[key]);
     });
   }
 
@@ -227,22 +290,31 @@
       description: cfg.description,
       settings: cfg.open
         ? [api]
-        : [api, { key: 'token', name: 'Токен' }],
+        : [
+            api,
+            { key: 'token', name: 'Токен' },
+            {
+              key: 'header',
+              name: 'Заголовок с токеном',
+              'default': cfg.header || '',
+              placeholder: 'Authorization: Bearer {token}',
+              descr: 'Если API ждёт токен в заголовке, а не в адресе'
+            }
+          ],
       enabled: function (c) {
         return !!(c.api && (cfg.open || c.token));
       },
       search: function (ctx, cb) {
-        var url = cfg.request ? cfg.request(ctx) : fill(ctx.cfg.api, ctx);
-        if (!url) return cb(null, []);
-        ctx.get(url, { headers: cfg.headers || null, timeout: ctx.timeout }, function (err, data) {
-          if (err) return cb(err);
-          var items = cfg.parse ? cfg.parse(ctx, data) : walk(data, [], [], {});
-          var out = [];
-          for (var i = 0; i < items.length; i++) {
-            var e = entry(ctx, items[i]);
-            if (e) out.push(e);
-          }
-          cb(null, out);
+        identify(cfg, ctx, function () {
+          var url = cfg.request ? cfg.request(ctx) : fill(ctx.cfg.api, ctx);
+          if (!url) return cb(null, []);
+          ctx.get(url, { headers: headersOf(cfg, ctx), timeout: ctx.timeout }, function (err, data) {
+            if (err) return cb(err);
+            var items = cfg.parse ? cfg.parse(ctx, data) : walk(data, [], [], {});
+            var out = [];
+            for (var i = 0; i < items.length; i++) out.push(entry(ctx, items[i]));
+            cb(null, out);
+          });
         });
       }
     };
@@ -255,7 +327,7 @@
 
   // Поля записи: id, name, description, api (адрес по умолчанию, может
   // быть пустым), open (true — токен не нужен), placeholder, descr,
-  // headers, request(ctx) -> url и parse(ctx, data) -> [{link, voice,
+  // headers, header ('Authorization: Bearer {token}'), request(ctx) -> url и parse(ctx, data) -> [{link, voice,
   // season, episode, quality, subtitles}] — когда ответ не разбирается
   // общим обходом. Каждая запись — отдельный источник в настройках.
   var DESCR = 'Шаблон адреса: {kp} {imdb} {tmdb} {title} {year} {type} {token}';
